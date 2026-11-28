@@ -1,0 +1,17 @@
+{
+  "name": "KNX Academy – KNX training simulator",
+  "short_name": "KNX Academy",
+  "description": "Learn KNX: wiring, addresses, group addresses, programming and a 3D installer mode – 1600 levels.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#1f2933",
+  "theme_color": "#1f2933",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
