@@ -495,7 +495,10 @@ function moduleHTML(d, w) {
   const st = c.kind === 'load' ? (() => { const m = w.loadMap[d.id]; return m && m.feeds.length ? `<span class="badge ok">on ${E(P.dev(A.p, m.feeds[0].act).name).slice(0, 18)} ${m.feeds.map(f => f.kind + f.ch).join('/')}</span>${m.nOk || c.load === 'blind' && m.nOk ? '' : '<span class="badge warn">N missing</span>'}` : '<span class="badge no">not connected</span>'; })()
     : c.psu ? (wd && wd.mains ? '<span class="badge ok">230 V in · 29 V out</span>' : '<span class="badge no">no mains</span>')
       : `${busBadge(wd)}${c.kind === 'actuator' ? (wd && wd.mains ? ' <span class="badge ok">230 V</span>' : ' <span class="badge no">no 230 V</span>') : ''}`;
-  const width = c.din ? Math.max(92, (c.w || 2) * 26 + 20) : c.kind === 'load' ? 118 : 120;
+  /* wide enough for its terminals: at most 8 per row (6 on touch screens, bigger terminals) – more go to a second row */
+  const nT = Math.max(top.length, bot.length), slot = A.touch ? 38 : 30, maxPer = A.touch ? 6 : 8;
+  let perRow = Math.ceil(nT / Math.ceil(nT / maxPer)); if (nT > maxPer && nT % 2 === 0 && perRow % 2) perRow++;   // keep U/D pairs together
+  const width = Math.max(c.din ? Math.max(92, (c.w || 2) * 26 + 20) : c.kind === 'load' ? 118 : 120, perRow * slot + 18);
   return `<div class="mod ${c.din ? '' : c.kind === 'load' ? 'load' : 'field'} ${isSel('dev', d.id) ? 'selected' : ''}" style="width:${width}px"><div class="trow">${top.map(t => termHTML(d.id, t)).join('')}</div><div class="mlabel" data-act="sel" data-arg="dev:${d.id}" style="cursor:pointer">${E(d.name)}</div><div class="mia">${c.bus ? (d.loadedIA || '15.15.255') : c.psu ? 'PSU 640 mA' : ''}</div>${c.bus ? `<div class="mctl"><div class="pbtn" style="width:16px;height:16px;border-width:2px" data-act="progBtn" data-arg="${d.id}" title="Programming button"></div><div class="led ${d.prog ? 'on' : ''}"></div></div>` : ''}<div class="mctl" style="flex-wrap:wrap">${st}</div><div class="trow bot">${bot.map(t => termHTML(d.id, t)).join('')}</div></div>`;
 }
 function cabinetHTML() {

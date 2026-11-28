@@ -197,8 +197,10 @@ tr.tg-read td{color:var(--info)}tr.tg-resp td{color:#7a4fc4}
 .mod.load{background:#fffbea;border-color:#d8c37a;min-height:100px}
 .mod.supply{background:#fff3e6;border-color:#d3a36d;min-height:96px}
 .mod.selected{outline:2px solid var(--sel-b)}
-.mod .trow{display:flex;justify-content:center;gap:6px;padding:6px 6px 0}
-.mod .trow.bot{padding:0 6px 6px;margin-top:auto}
+.mod .trow{display:flex;flex-wrap:wrap;justify-content:center;padding:8px 6px 0}
+.mod .trow.bot{padding:0 6px 8px;margin-top:auto}
+.mod .trow > .term{margin:2px 3px;min-width:24px}
+.is-touch .mod .trow > .term{min-width:32px}
 .term{display:flex;flex-direction:column;align-items:center;gap:1px;cursor:crosshair;font-size:10px;font-weight:600;color:#444}
 .term i{width:17px;height:17px;border-radius:50%;border:3px solid #777;background:#cfd3d6;box-shadow:inset 0 0 0 3px #eee}
 .term.bp i{border-color:#d62828}.term.bm i{border-color:#222}.term.L i{border-color:#8b5a2b}.term.N i{border-color:#1e6fd9}.term.O i{border-color:#8a8f98}.term.PE i{border-color:#2e9d3a;box-shadow:inset 0 0 0 3px #e8d100}.term.ap i{border-color:#e8c100}.term.am i{border-color:#fff;outline:1px solid #999}.term.da i{border-color:#7a4fc4}
