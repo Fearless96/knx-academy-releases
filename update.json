@@ -1,0 +1,18 @@
+{
+  "version": "1.12.0",
+  "minVersion": "",
+  "force": false,
+  "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.12.0.exe",
+  "sha256": "6DEA6D02BA5B61B5CD1AB05EFB669B798B6BE469A43FAACCDBDC496C8658F36B",
+  "notes": "New: Theory tab - 50 numbered theory tests (6-8 multiple-choice questions each) and practice per topic with your score. The question bank grew to 341 questions in 12 topics (new: parameter options, functions, installation and safety); a question has about a 1 in 43 chance to appear in a test and recently answered ones come last.\nAndroid: choose Portrait, Landscape or Auto in Settings, or switch with the rotate button at the top. The app now checks for updates and offers the new version itself.",
+  "message": "",
+  "published": "2026-11-28T12:21:06.075Z",
+  "android": {
+    "version": "1.12.0",
+    "minVersion": "",
+    "force": false,
+    "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.12.0.apk",
+    "sha256": "D9AF6545B979D6914604038C92EE795F36B8580E9A5BA0F68E2C9316F4B7772D",
+    "notes": "New: Theory tab - 50 numbered theory tests (6-8 multiple-choice questions each) and practice per topic with your score. The question bank grew to 341 questions in 12 topics (new: parameter options, functions, installation and safety); a question has about a 1 in 43 chance to appear in a test and recently answered ones come last.\nAndroid: choose Portrait, Landscape or Auto in Settings, or switch with the rotate button at the top. The app now checks for updates and offers the new version itself."
+  }
+}
