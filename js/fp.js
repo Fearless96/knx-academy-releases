@@ -196,17 +196,17 @@ const FP = { active: false };
     const add = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.userData = { type: 'dev', id: d.id }; g.add(m); return m; };
     const k = fieldKind(d.cat);
     if (k === 'wall' || k === 'outside') {
-      if (d.cat === 'tp') { add(new THREE.BoxGeometry(0.2, 0.13, 0.02), lam(0x222831)); add(new THREE.PlaneGeometry(0.18, 0.11), lam(0x1d4f7a, 0x16405f), 0, 0, 0.011); }
-      else if (d.cat === 'ws') { add(new THREE.BoxGeometry(0.16, 0.08, 0.16), lam(0xf2f2f2), 0, 0, 0.08); add(new THREE.CylinderGeometry(0.01, 0.01, 0.12, 6), lam(0x999999), 0, 0.1, 0.08); }
-      else if (d.cat === 'md') { add(new THREE.BoxGeometry(0.09, 0.12, 0.06), lam(0xf2f2f2)); add(new THREE.SphereGeometry(0.035, 12, 8), lam(0xdddddd), 0, -0.02, 0.035); }
+      if (c.model === 'panel') { add(new THREE.BoxGeometry(0.2, 0.13, 0.02), lam(0x222831)); add(new THREE.PlaneGeometry(0.18, 0.11), lam(0x1d4f7a, 0x16405f), 0, 0, 0.011); }
+      else if (c.model === 'weather') { add(new THREE.BoxGeometry(0.16, 0.08, 0.16), lam(0xf2f2f2), 0, 0, 0.08); add(new THREE.CylinderGeometry(0.01, 0.01, 0.12, 6), lam(0x999999), 0, 0.1, 0.08); }
+      else if (c.model === 'pir') { add(new THREE.BoxGeometry(0.09, 0.12, 0.06), lam(0xf2f2f2)); add(new THREE.SphereGeometry(0.035, 12, 8), lam(0xdddddd), 0, -0.02, 0.035); }
       else {
-        add(new THREE.BoxGeometry(0.088, 0.088, 0.014), lam(d.cat === 'btn6' ? 0x1e1e1e : 0xfbfbfb));
-        if (c.app === 'button') { const n = Math.min(4, c.ch / 2 | 0 || 1); for (let i = 0; i < n; i++) add(new THREE.BoxGeometry(0.07, 0.002, 0.003), lam(d.cat === 'btn6' ? 0x5fd3ff : 0xbcbcbc, d.cat === 'btn6' ? 0x2a8fbf : 0), 0, -0.03 + i * 0.06 / Math.max(1, n - 1 || 1), 0.008); }
+        add(new THREE.BoxGeometry(0.088, 0.088, 0.014), lam(c.model === 'glass' ? 0x1e1e1e : 0xfbfbfb));
+        if (c.app === 'button') { const n = Math.min(4, c.ch / 2 | 0 || 1); for (let i = 0; i < n; i++) add(new THREE.BoxGeometry(0.07, 0.002, 0.003), lam(c.model === 'glass' ? 0x5fd3ff : 0xbcbcbc, c.model === 'glass' ? 0x2a8fbf : 0), 0, -0.03 + i * 0.06 / Math.max(1, n - 1 || 1), 0.008); }
         else add(new THREE.PlaneGeometry(0.05, 0.03), lam(0x26323d, 0x0d3a20), 0, 0.012, 0.008);
       }
       g.rotation.y = rotY(s.n);
     } else if (k === 'ceiling') {
-      if (d.cat === 'pd') add(new THREE.CylinderGeometry(0.06, 0.07, 0.04, 16), lam(0xffffff));
+      if (c.model === 'ceiling') add(new THREE.CylinderGeometry(0.06, 0.07, 0.04, 16), lam(0xffffff));
       else if (c.load === 'dali') { const m = add(new THREE.BoxGeometry(0.6, 0.025, 0.6), lam(0xffffff)); m.userData.lamp = true; }
       else { const m = add(new THREE.CylinderGeometry(0.17, 0.12, 0.07, 20), lam(0xffffff)); m.userData.lamp = true; }
       g.userData.light = null;

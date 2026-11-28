@@ -68,18 +68,21 @@ Object.assign(ACT, {
     const el = e.target.closest('[data-drag]'); if (!el) return;
     const t = e.touches[0];
     td = { src: el.dataset.drag, label: (el.querySelector('.tl, .cn div, td:nth-child(3)') || el).textContent.trim().slice(0, 40), x: t.clientX, y: t.clientY, active: false };
-    td.timer = setTimeout(() => {
-      if (!td) return;
+    td.handle = !!e.target.closest('.dgh');   // drag handle: starts at once (no long press)
+    td.go = () => {
+      if (!td || td.active) return;
       td.active = true;
       if (navigator.vibrate) try { navigator.vibrate(15); } catch (x) { /* not allowed */ }
       /* hide the sheet without moving it: sliding the layer away under the finger can make the browser cancel the touch */
       if (A.mobile && A.sheet && td.src.startsWith('cat:')) { A.sheet = false; td.hidSheet = true; const sh = document.querySelector('.m-sheet'); if (sh) sh.classList.add('drag-hide'); }
       const g = ghost(); g.textContent = '⇢ ' + td.label; g.style.display = 'block'; g.style.left = td.x + 'px'; g.style.top = td.y + 'px';
-    }, 320);
+    };
+    if (td.handle) td.go(); else td.timer = setTimeout(td.go, 320);
   }, { passive: true });
   document.addEventListener('touchmove', e => {
     if (!td) return;
     const t = e.touches[0];
+    if (!td.active && td.handle) td.go();
     if (!td.active) { if (Math.hypot(t.clientX - td.x, t.clientY - td.y) > 10) { clearTimeout(td.timer); td = null; } return; }
     e.preventDefault();
     const g = ghost(); g.style.left = t.clientX + 'px'; g.style.top = t.clientY + 'px';

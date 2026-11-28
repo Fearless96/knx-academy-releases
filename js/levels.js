@@ -98,7 +98,22 @@ const KIND_INFO = {
   wind: { act: 'blind', load: 'motor', label: 'awning', sensor: 'weather' },
   vent: { act: 'switch', load: 'lamp', label: 'ventilation fan', sensor: 'aq' },
 };
-const ACT_OPTS = { switch: [['sa4', 4], ['sa4', 4], ['sa8', 8], ['sa12', 12]], dimmer: [['da2', 2], ['da4', 4]], blind: [['ba2', 2], ['ba4', 4]], heating: [['ha4', 4], ['ha6', 6]], dali: [['dali', 4]] };
+/* product families: levels pick any product of the right kind, so every catalogue item appears in the game */
+const FAM = pred => Object.keys(CAT).filter(k => pred(CAT[k]));
+const FAMS = {
+  switch: FAM(c => c.app === 'switch'), dimmer: FAM(c => c.app === 'dimmer' && !c.dali), dali: FAM(c => c.dali), blind: FAM(c => c.app === 'blind'), heating: FAM(c => c.app === 'heating'),
+  button: FAM(c => c.app === 'button' && !c.aux), rtc: FAM(c => c.app === 'rtc'), presence: FAM(c => c.app === 'presence' && !c.outdoor), weather: FAM(c => c.app === 'weather'), aq: FAM(c => c.app === 'aq'),
+  psu: FAM(c => c.psu && !c.auxOut), meter: FAM(c => c.app === 'meter'), logic: FAM(c => c.app === 'logic'), binary: FAM(c => c.app === 'binary'),
+  din: FAM(c => c.din && c.bus && !c.coupler && c.kind !== 'actuator'),
+};
+FAMS.roomSensor = FAM(c => c.kind === 'sensor' && !c.din);
+/* loads per function, with a fitting name */
+const LOADS = { switch: ['lamp', 'wlamp', 'sock'], presence: ['lamp', 'wlamp', 'olamp'], vent: ['fan'], dim: ['dlamp', 'dstrip', 'dspot'], dali: ['dalilamp', 'dalidl'], blind: ['motor', 'rmotor'], wind: ['amotor'], heat: ['valve', 'fvalve'] };
+const LOAD_LABEL = { lamp: 'ceiling light', wlamp: 'wall light', sock: 'socket', olamp: 'outdoor light', fan: 'ventilation fan', dlamp: 'dimmable light', dstrip: 'LED strip', dspot: 'spots', dalilamp: 'LED panel (DALI)', dalidl: 'downlight (DALI)', motor: 'blind', rmotor: 'shutter', amotor: 'awning', valve: 'radiator valve', fvalve: 'floor heating' };
+const ACT_OPTS = { switch: FAMS.switch.map(k => [k, CAT[k].ch]), dimmer: FAMS.dimmer.map(k => [k, CAT[k].ch]), blind: FAMS.blind.map(k => [k, CAT[k].ch]), heating: FAMS.heating.map(k => [k, CAT[k].ch]), dali: FAMS.dali.map(k => [k, CAT[k].ch]) };
+const ACT_NAME = { switch: 'Switch actuator', dimmer: 'Dimming actuator', blind: 'Blind actuator', heating: 'Heating actuator' };
+/* a push button with enough channels for what the room needs (not much bigger) */
+const pickButton = (r, need) => { const n = Math.max(1, Math.min(8, need)); return U.pick(r, FAMS.button.filter(k => CAT[k].ch >= n && CAT[k].ch <= Math.max(n, 2) + 4)); };
 const ACT_CAT = { switch: ['sa4', 4], dimmer: ['da2', 2], blind: ['ba2', 2], heating: ['ha4', 4] };
 
 function build(r, spec) {
@@ -124,10 +139,10 @@ function build(r, spec) {
   const roomLine = i => (nLines > 1 && spec.sensorsOwnLine !== false) ? lineIds[1 + (i % (nLines - 1))] : lineIds[0];
   const mk = (cat, o) => P.addDevice(p, cat, Object.assign({ ia: null }, o));
   const devs = { psus: [], couplers: [], acts: [], sensors: [], loads: [], routers: [] };
-  for (const id of lineIds) devs.psus.push(mk('psu', { space: dist.id, line: id, name: nLines > 1 ? `Power supply line ${id}` : 'Power supply 640 mA' }));
+  for (const id of lineIds) devs.psus.push(mk(U.pick(r, FAMS.psu), { space: dist.id, line: id, name: nLines > 1 ? `Power supply line ${id}` : 'Power supply' }));
   if (nLines > 1) for (const id of lineIds) { const c = mk('lc', { space: dist.id, name: `Line coupler ${id}` }); c._line = id; devs.couplers.push(c); }
   if (multiArea) for (const a of areaNums) {
-    devs.psus.push(mk('psu', { space: dist.id, line: `${a}.0`, name: `Power supply main line ${a}.0` }));
+    devs.psus.push(mk(U.pick(r, FAMS.psu), { space: dist.id, line: `${a}.0`, name: `Power supply main line ${a}.0` }));
     const ip = mk('ipr', { space: dist.id, name: `IP router area ${a}` }); ip._line = `${a}.0`; devs.routers.push(ip);
   }
   // actuators
@@ -152,8 +167,9 @@ function build(r, spec) {
     const ri = i % rooms.length, room = rooms[ri], info = KIND_INFO[fs.kind];
     const { act, ch } = takeChannel(info.act);
     const sameKind = funcs.filter(f => f.room === room.id && f.kind === fs.kind).length;
-    const loadName = `${room.name} ${info.label}${sameKind ? ' ' + (sameKind + 1) : ''}`;
-    const load = mk(info.load, { space: room.id, name: loadName, feed: { act: act.id, ch } });
+    const lcat = U.pick(r, LOADS[fs.kind] || [info.load]);
+    const loadName = `${room.name} ${LOAD_LABEL[lcat] || info.label}${sameKind ? ' ' + (sameKind + 1) : ''}`;
+    const load = mk(lcat, { space: room.id, name: loadName, feed: { act: act.id, ch } });
     devs.loads.push(load);
     let sensor, X = null;
     if (info.sensor === 'button') {
@@ -161,7 +177,7 @@ function build(r, spec) {
       const need = spec.funcs.filter((f, j) => j % rooms.length === ri && KIND_INFO[f.kind].sensor === 'button').length;
       if (!rb || rb.used >= CAT[rb.dev.cat].ch) {
         const cnt = rb ? rb.n + 1 : 1;
-        const left = need - (rb ? rb.used : 0); const d = mk(left > 4 ? 'btn6' : left > 2 ? 'btn4' : 'btn2', { space: room.id, name: `Push button ${room.name}${cnt > 1 ? ' ' + cnt : ''}` });
+        const left = need - (rb ? rb.used : 0); const d = mk(pickButton(r, left), { space: room.id, name: `Push button ${room.name}${cnt > 1 ? ' ' + cnt : ''}` });
         d._line = roomLine(ri); devs.sensors.push(d);
         rb = roomBtn[room.id] = { dev: d, used: 0, n: cnt };
       }
@@ -169,8 +185,8 @@ function build(r, spec) {
       if (fs.kind === 'dim' || fs.kind === 'dali') sensor.params[`${X}.func`] = 'dim';
       if (fs.kind === 'blind') sensor.params[`${X}.func`] = 'blind';
     } else {
-      const SC = { rtc: ['rtc', 'Thermostat'], presence: ['pd', 'Presence detector'], weather: ['ws', 'Weather station'], aq: ['aq', 'Air quality sensor'] }[info.sensor];
-      const shared = info.sensor === 'weather' && devs.sensors.find(x => x.cat === 'ws');
+      const SC = { rtc: [U.pick(r, FAMS.rtc), 'Thermostat'], presence: [U.pick(r, FAMS.presence), 'Presence detector'], weather: [U.pick(r, FAMS.weather), 'Weather station'], aq: [U.pick(r, FAMS.aq), 'Air quality sensor'] }[info.sensor];
+      const shared = info.sensor === 'weather' && devs.sensors.find(x => CAT[x.cat].app === 'weather');
       if (shared) sensor = shared;
       else sensor = mk(SC[0], { space: room.id, name: `${SC[1]} ${info.sensor === 'weather' ? '(roof)' : room.name}` });
       if (shared) { funcs.push({ kind: fs.kind, status: false, room: room.id, roomName: room.name, btn: sensor.id, X, act: act.id, ch, load: load.id, loadName, btnName: sensor.name, actName: act.name }); return; }
@@ -207,7 +223,7 @@ function build(r, spec) {
   if (spec.central && funcs.filter(f => f.kind === 'switch').length >= 2) {
     // central OFF on an extra button in the first room
     const room = rooms[0];
-    const d = mk('btn2', { space: room.id, name: `Push button ${room.name} central` }); d._line = roomLine(0); devs.sensors.push(d);
+    const d = mk(pickButton(r, 1), { space: room.id, name: `Push button ${room.name} central` }); d._line = roomLine(0); devs.sensors.push(d);
     d.params['A.react'] = 'off';
     const targets = funcs.filter(f => f.kind === 'switch');
     const g = addPlan(1, 0, 'Central OFF all lights', '1.001', [[d.id, 'A.sw', 1], ...targets.map(f => [f.act, `${f.ch}.sw`, 0])]);
@@ -224,6 +240,10 @@ function build(r, spec) {
     const ga = created[ADDR.ga(g)];
     for (const [id, key, sending] of g.links) { const d = P.dev(p, id); d.links[key] = d.links[key] || []; if (sending) d.links[key].unshift(ga.id); else d.links[key].push(ga.id); }
   }
+  // extra products of the order (no function yet – mounted, wired, addressed): spec.extras = { room: [...], din: [...] }
+  const short = c => CAT[c].name.replace(/ \(.*\)$/, '');
+  for (const c of (spec.extras && spec.extras.room) || []) { const ri = U.int(r, 0, rooms.length - 1); const d = mk(c, { space: rooms[ri].id, name: `${short(c)} ${rooms[ri].name}` }); d._line = roomLine(ri); devs.sensors.push(d); }
+  for (const c of (spec.extras && spec.extras.din) || []) { const d = mk(c, { space: dist.id, name: short(c) }); d._line = lineIds[0]; devs.sensors.push(d); }
   // devices needing auxiliary voltage -> power supply with aux output
   if (p.devices.some(d => CAT[d.cat].aux)) for (const ps of devs.psus) { ps.cat = 'psu1280'; if (ps.name === 'Power Supply 640 mA') ps.name = 'Power supply 1280 mA'; }
   // topology
@@ -273,14 +293,14 @@ const objsFor = {
     const p = S.p, lines = S.lineIds;
     const roomLineOf = i => lines.length > 1 ? lines[1 + (i % (lines.length - 1))] : lines[0];
     for (let i = 0; i < extra; i++) {
-      const ri = U.int(r, 0, S.rooms.length - 1), room = S.rooms[ri], cat = U.pick(r, k < 35 ? ['btn2', 'btn4', 'pd', 'rtc'] : k < 45 ? ['btn4', 'btn6', 'aq', 'md', 'rtc'] : ['btn6', 'aq', 'md', 'ws', 'tp', 'btn4']), ln = roomLineOf(ri);
-      const lbl = { btn2: 'Push button', btn4: 'Push button', btn6: 'Glass push button', pd: 'Presence detector', rtc: 'Thermostat', aq: 'Air quality sensor', md: 'Motion detector', ws: 'Weather station', tp: 'Touch panel' }[cat];
+      const ri = U.int(r, 0, S.rooms.length - 1), room = S.rooms[ri], cat = U.pick(r, k < 35 ? FAMS.roomSensor.filter(c => !CAT[c].aux && !CAT[c].outdoor) : FAMS.roomSensor), ln = roomLineOf(ri);
+      const lbl = CAT[cat].name.replace(/ \(.*\)$/, '');
       const dv = P.addDevice(p, cat, { space: room.id, name: `${lbl} ${room.name} (${String.fromCharCode(97 + i)})`, ia: `${ln}.${P.nextFreeDevNum(p, ln)}` });
       S.lineOf[dv.id] = ln;
     }
-    if (withAct) { const ac = U.pick(r, ['sa4', 'sa8', 'da2', 'ba2']); const a = P.addDevice(p, ac, { space: S.dist.id, name: { sa4: 'Switch actuator 1', sa8: 'Switch actuator 1', da2: 'Dimming actuator 1', ba2: 'Blind actuator 1' }[ac], ia: `1.1.${P.nextFreeDevNum(p, '1.1')}` }); S.devs.acts.push(a); }
+    if (withAct) { const ac = U.pick(r, [...FAMS.switch, ...FAMS.dimmer, ...FAMS.blind]); const a = P.addDevice(p, ac, { space: S.dist.id, name: `${ACT_NAME[CAT[ac].app]} 1`, ia: `1.1.${P.nextFreeDevNum(p, '1.1')}` }); S.devs.acts.push(a); }
     if (p.devices.some(x => CAT[x.cat].aux)) for (const ps of S.devs.psus) { ps.cat = 'psu1280'; if (ps.name === 'Power Supply 640 mA') ps.name = 'Power supply 1280 mA'; }
-    if (k >= 40 && r() < 0.5) { const em = P.addDevice(p, 'em', { space: S.dist.id, name: 'Energy meter', ia: `${lines[0]}.${P.nextFreeDevNum(p, lines[0])}` }); S.lineOf[em.id] = lines[0]; }
+    if (k >= 40 && r() < 0.5) { const em = P.addDevice(p, U.pick(r, [...FAMS.meter, ...FAMS.logic, ...FAMS.binary.filter(c => CAT[c].din)]), { space: S.dist.id, name: 'Energy & logic device', ia: `${lines[0]}.${P.nextFreeDevNum(p, lines[0])}` }); S.lineOf[em.id] = lines[0]; }
     const O = [];
     const psuOf = ln => S.devs.psus.find(s => s.line === ln);
     for (const s of S.devs.psus) O.push({ t: `"${s.name}" is connected to 230 V (L brown, N blue)`, c: (p, x) => x.w.dev[s.id] && x.w.dev[s.id].mains, how: 'In the Cabinet tab choose <b>Brown</b>, click the mains feed <b>L</b> and then PSU <b>L</b>. Repeat with <b>Blue</b> for N.' });
@@ -408,24 +428,26 @@ const objsFor = {
       fixes.push(p => { const sp = findSp(p, type, where, parent); for (const [c, n] of items) for (let i = 0; i < n; i++) P.addDevice(p, c, { space: sp.id }); });
     };
     if (k >= 25) {
-      const pool = k < 45 ? ['btn2', 'btn4', 'lamp'] : k < 70 ? ['btn2', 'btn4', 'lamp', 'lamp', 'pd', 'rtc', 'dlamp', 'motor', 'valve'] : ['btn4', 'btn6', 'tp', 'lamp', 'dalilamp', 'pd', 'md', 'rtc', 'aq', 'dlamp', 'motor', 'valve'];
-      const loadAct = { lamp: k < 70 ? 'sa4' : 'sa12', dlamp: k < 70 ? 'da2' : 'da4', motor: k < 70 ? 'ba2' : 'ba4', valve: k < 70 ? 'ha4' : 'ha6', dalilamp: 'dali' };
+      const LOADS_ALL = FAM(c => c.kind === 'load');
+      const pool = k < 45 ? [...FAMS.button, 'lamp', 'wlamp', 'sock'] : k < 70 ? [...FAMS.button, ...FAMS.presence, ...FAMS.rtc, ...FAMS.binary.filter(c => !CAT[c].din), 'usb', ...LOADS_ALL.filter(c => CAT[c].load !== 'dali')] : [...FAMS.roomSensor, 'usb', ...LOADS_ALL];
+      const ACT_FOR_LOAD = { lamp: FAMS.switch, dim: FAMS.dimmer, blind: FAMS.blind, valve: FAMS.heating, dali: FAMS.dali };
+      const loadAct = Object.fromEntries(LOADS_ALL.map(c => [c, U.pick(r, ACT_FOR_LOAD[CAT[c].load])]));
       const actsPerDist = {};
       for (const fp of plan) for (const rn of fp.rooms) {
         const cnt = {}; const m = U.int(r, 1, k < 45 ? 2 : 3);
         for (let i = 0; i < m; i++) { const c = U.pick(r, pool); cnt[c] = (cnt[c] || 0) + 1; }
-        if (!Object.keys(cnt).some(c => CAT[c].bus)) cnt.btn2 = 1;
+        if (!Object.keys(cnt).some(c => CAT[c].bus)) cnt[pickButton(r, 2)] = 1;
         need(rn, 'room', fp.floor, Object.entries(cnt));
         const db = dists.find(x => x.floor === fp.floor) || dists[0];
         if (db) for (const c of Object.keys(cnt)) if (loadAct[c]) (actsPerDist[db.name] = actsPerDist[db.name] || new Set()).add(loadAct[c]);
       }
-      if (k >= 35) for (const db of dists) { const items = [[k >= 70 ? 'psu1280' : 'psu', 1], ...[...(actsPerDist[db.name] || [])].map(c => [c, 1])]; need(db.name, 'dist', db.floor, items); }
+      if (k >= 35) for (const db of dists) { const extraDin = k >= 55 ? [[U.pick(r, [...FAMS.din, 'lr', 'ipi']), 1]] : []; const items = [[k >= 70 ? 'psu1280' : U.pick(r, FAMS.psu), 1], ...[...(actsPerDist[db.name] || [])].map(c => [c, 1]), ...extraDin]; need(db.name, 'dist', db.floor, items); }
     }
     if (k >= 60) {
       const n = U.int(r, 2, 4) + (ms ? 1 : 0);
       const rooms = plan.flatMap(fp => fp.rooms.map(rn => [rn, fp.floor]));
       for (let i = 0; i < n; i++) {
-        const c = U.pick(r, ['btn4', 'pd', 'rtc', 'lamp', 'motor', 'btn2']), [rn, fl] = U.pick(r, rooms);
+        const c = U.pick(r, [...FAMS.roomSensor, ...FAM(x => x.kind === 'load')]), [rn, fl] = U.pick(r, rooms);
         const dv = P.addDevice(p, c, { space: null, name: `${CAT[c].name} (box ${U.int(r, 10, 99)}${String.fromCharCode(65 + i)})` });
         O.push({ t: `The delivered "${dv.name}" belongs in "${rn}" (${fl})`, c: p => { const x = P.dev(p, dv.id), sp = findSp(p, 'room', rn, fl); return x && sp && x.space === sp.id; }, how: 'It is in "Unplaced devices": drag it onto the room in the Buildings tree, or choose the room in Properties.' });
         fixes.push(p => { P.dev(p, dv.id).space = findSp(p, 'room', rn, fl).id; });

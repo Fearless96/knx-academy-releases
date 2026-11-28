@@ -26,7 +26,7 @@ const CABLES = {
 const CAB_SIZES = [1, 2, 3, 4, 6];
 const RAIL_TE = 12;
 const ROOM_W = 5, ROOM_D = 4.4, CEIL = 2.6;
-const fieldKind = cat => { const c = CAT[cat]; if (c.din || c.psu) return null; if (c.kind === 'load') return { lamp: 'ceiling', dim: 'ceiling', dali: 'ceiling', blind: 'window', valve: 'radiator' }[c.load]; if (cat === 'pd') return 'ceiling'; if (c.outdoor) return 'outside'; return 'wall'; };
+const fieldKind = cat => { const c = CAT[cat]; if (c.din || c.psu) return null; if (c.kind === 'load') return { lamp: 'ceiling', dim: 'ceiling', dali: 'ceiling', blind: 'window', valve: 'radiator' }[c.load]; if (c.model === 'ceiling') return 'ceiling'; if (c.outdoor) return 'outside'; return 'wall'; };
 const instLetter = i => (i >= 26 ? String.fromCharCode(65 + Math.floor(i / 26) - 1) : '') + String.fromCharCode(65 + (i % 26));
 
 /* ------------------------------- Site layout ----------------------------- */
@@ -358,6 +358,12 @@ function getInstLevel(n) {
       spec = { rooms: Math.min(6, 2 + Math.floor(nf / 3)), funcs: mix([nf, ['switch', 'switch', 'dim', 'blind', 'heat', 'dali', 'presence', 'wind', 'vent']]), reserve: k >= 30, lines: ms && k >= 49 ? 2 : 1 };
       cfg = { cab: true, rails: true, din: true, field: true, reserve: k >= 30, measure: 2, peTest: true, tests: 2 };
       pre = null;
+    }
+    /* more products of the catalogue in the orders: room devices and cabinet devices without a function yet */
+    if (c >= 2) {
+      const ROOMX = ['tp', 'tp4', 'btn8', 'md', 'md3', 'bi2', 'bi4f', 'usb'], DINX = ['em', 'em3', 'em1s', 'emi', 'emg', 'lm', 'lm2', 'srv', 'clk', 'scn', 'bi4', 'bi8', 'lr', 'ipi'];
+      const pickX = (a, i) => a[(n * 5 + i) % a.length];   // 5 has no common factor with the list lengths: every product comes up
+      spec.extras = c === 2 ? (k >= 30 ? { room: [pickX(ROOMX, 0)], din: [] } : null) : { room: [pickX(ROOMX, 1)], din: [pickX(DINX, c)] };
     }
     const S = instScenario(r, spec), p = S.p;
     let faults = null, brief;

@@ -295,7 +295,7 @@ tr.tg-read td{color:var(--info)}tr.tg-resp td{color:#7a4fc4}
 .lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}
 .lv{aspect-ratio:1;border:1px solid var(--line);border-radius:6px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-weight:600;position:relative}
 .lv:hover{border-color:var(--sel-b);background:#f6fafd}
-.lv .lt{font-size:9px;color:var(--tx3);font-weight:400;max-width:100%;overflow:hidden;white-space:nowrap}
+.lv .lt{font-size:9px;color:var(--tx2);font-weight:400;max-width:100%;overflow:hidden;white-space:nowrap}
 .lv .stars{font-size:10px;color:#f0a800;letter-spacing:-1px}
 .lv.done{background:#f2f9ee;border-color:#b6d7a3}
 .lv.locked{background:#eef0f2;color:#b0b8bf;cursor:not-allowed}
@@ -565,3 +565,7 @@ body{padding:0px 0px 0 0px;padding:env(safe-area-inset-top) env(safe-area-inset-
 .tcard .sub{margin:3px 0 7px}
 .tbar{height:6px;background:#e7ebee;border-radius:3px;overflow:hidden}.tbar i{display:block;height:100%;background:var(--acc)}
 .orient-btn{font-size:17px;line-height:1}
+.cat-i .dgh{display:none}
+/* touch screens: a drag handle – dragging from it starts at once and never scrolls the list */
+.is-touch .cat-i .dgh{display:block;flex:none;width:22px;align-self:stretch;margin:-5px 0 -5px -6px;border-radius:5px 0 0 5px;touch-action:none;cursor:grab;
+  background:linear-gradient(var(--tx3),var(--tx3)) 6px 40%/10px 2px no-repeat,linear-gradient(var(--tx3),var(--tx3)) 6px 50%/10px 2px no-repeat,linear-gradient(var(--tx3),var(--tx3)) 6px 60%/10px 2px no-repeat,var(--panel2)}

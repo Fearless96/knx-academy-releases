@@ -9,7 +9,7 @@
 const SYNC = {
   PORT: 8765,
   /* settings that belong to one device (and the teacher unlock) are never transferred */
-  LOCAL_ONLY: ['layout', 'autoUpdate', 'skipVersion', 'lastUpdateCheck', 'lastUpdateMsg', 'spMode', 'recentQ', 'unlockAll', 'unlockHash', 'syncAddr', 'lastSync', 'orient'],
+  LOCAL_ONLY: ['layout', 'autoUpdate', 'skipVersion', 'lastUpdateCheck', 'lastUpdateMsg', 'spMode', 'recentQ', 'unlockAll', 'unlockHash', 'syncAddr', 'lastSync', 'orient', 'theme'],
   platform: () => window.KNXAndroid ? 'Android app' : /^https?:$/.test(location.protocol) ? 'web app' : 'PC',
   pack() {
     const save = {};
