@@ -1,18 +1,18 @@
 {
-  "version": "1.14.0",
+  "version": "1.14.1",
   "minVersion": "",
   "force": false,
-  "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.14.0.exe",
-  "sha256": "114C4A05EDF8894E338EDC30097E227B402B09041EADEAACDDC3502204D463C5",
-  "notes": "New: dark mode. Settings > Appearance: System (follows Windows or the phone), Light or Dark - or switch with the sun/moon button at the top. Your choice is kept on each device.\nNew: the catalogue grew to 100 products (power supplies, 1- to 8-fold push buttons, glass buttons, touch panels, detectors, room controllers, weather sensors, 2- to 16-fold actuators, LED dimmers, DALI-2 gateways, meters, logic and visualisation, and more lights, motors and valves). All story levels and 3D installer orders now use the whole catalogue.\nAlso: clearer level labels in light mode.",
+  "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.14.1.exe",
+  "sha256": "103FD55B52510580EE8A9C8BDC3F1939C73F3C74FCBDDCD93FC1B7A5914034CA",
+  "notes": "Fix: all terminals now fit inside the devices in the Cabinet & Wiring view and in the 3D installer - large devices (e.g. 8-fold blind actuators, 16-fold switch actuators) show their terminals in two rows, on the PC and on phones.",
   "message": "",
-  "published": "2026-11-28T17:02:06.419Z",
+  "published": "2026-11-28T19:40:28.387Z",
   "android": {
-    "version": "1.14.0",
+    "version": "1.14.1",
     "minVersion": "",
     "force": false,
-    "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.14.0.apk",
-    "sha256": "F5854D249A95C350FBE8968B27A4B820479F6559B5C2C8AA9A06F73860AE92C2",
-    "notes": "New: dark mode. Settings > Appearance: System (follows Windows or the phone), Light or Dark - or switch with the sun/moon button at the top. Your choice is kept on each device.\nNew: the catalogue grew to 100 products (power supplies, 1- to 8-fold push buttons, glass buttons, touch panels, detectors, room controllers, weather sensors, 2- to 16-fold actuators, LED dimmers, DALI-2 gateways, meters, logic and visualisation, and more lights, motors and valves). All story levels and 3D installer orders now use the whole catalogue.\nAlso: clearer level labels in light mode."
+    "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.14.1.apk",
+    "sha256": "C0F2BAD2203055464113298D02EFFF8AFF5A01A322F398475DD42FB1E526C864",
+    "notes": "Fix: all terminals now fit inside the devices in the Cabinet & Wiring view and in the 3D installer - large devices (e.g. 8-fold blind actuators, 16-fold switch actuators) show their terminals in two rows, on the PC and on phones."
   }
 }
