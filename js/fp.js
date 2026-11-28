@@ -524,7 +524,7 @@ const FP = { active: false };
     const rows = Array.from({ length: cab.rows }, (_, r) => {
       if (!cab.rails[r]) return `<div class="board fp-norail"><button class="btn pri" data-act="fpRail" data-arg="${r}">＋ Mount DIN rail – row ${r + 1}</button></div>`;
       const free = RAIL_TE - IN.rowTE(P0, cab, r);
-      return `<div class="board"><h3>Row ${r + 1} · ${free} TE free<span style="flex:1"></span>${A.instSel ? `<button class="btn sm pri" data-act="fpSnap" data-arg="${r}">⬇ Snap here</button>` : ''}${!cab.mods[r].length ? `<button class="btn sm" data-act="fpRailOff" data-arg="${r}">remove rail</button>` : ''}</h3><div class="rail din">${r === 0 ? feed : ''}${cab.mods[r].map(id => `<div class="fp-modw">${moduleHTML(P.dev(P0, id), w)}<button class="fp-x" data-act="fpUnsnap" data-arg="${id}" title="Take off the rail">✕</button></div>`).join('')}</div></div>`;
+      return `<div class="board"><h3>Row ${r + 1} · ${free} TE free<span style="flex:1"></span>${A.instSel ? `<button class="btn sm pri" data-act="fpSnap" data-arg="${r}">↓ Snap here</button>` : ''}${!cab.mods[r].length ? `<button class="btn sm" data-act="fpRailOff" data-arg="${r}">remove rail</button>` : ''}</h3><div class="rail din">${r === 0 ? feed : ''}${cab.mods[r].map(id => `<div class="fp-modw">${moduleHTML(P.dev(P0, id), w)}<button class="fp-x" data-act="fpUnsnap" data-arg="${id}" title="Take off the rail">✕</button></div>`).join('')}</div></div>`;
     }).join('');
     const ends = IN.endsAt(P0, 'cab:cab1');
     const feedRow = cab.rails[0] ? '' : `<div class="board"><h3>Mains feed</h3><div class="rail">${feed}</div></div>`;

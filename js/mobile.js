@@ -141,7 +141,7 @@ if (PWA.web && !PWA.framed && 'serviceWorker' in navigator) {
     PWA.reg = reg;
     reg.addEventListener('updatefound', () => {
       const nw = reg.installing;
-      if (nw) nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) toast('⬆ A new version of KNX Academy is ready. <a href="#" data-act="pwaReload" style="color:#9fe07a">Restart now</a>', 'ok', 20000); });
+      if (nw) nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) toast('↑ A new version of KNX Academy is ready. <a href="#" data-act="pwaReload" style="color:#9fe07a">Restart now</a>', 'ok', 20000); });
     });
   }).catch(() => { /* not available (e.g. private mode) – the app still works online */ });
 }
