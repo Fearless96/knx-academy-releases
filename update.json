@@ -1,18 +1,18 @@
 {
-  "version": "1.15.1",
+  "version": "1.16.0",
   "minVersion": "",
   "force": false,
-  "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.15.1.exe",
-  "sha256": "BE5503145EA3D19AF555ACD257766FB535FF1854F3B7BA48103FFCC0417D40AD",
-  "notes": "Fix: text you type in a dialog (for example the number of rooms in \"Add Rooms\") is no longer lost when the screen refreshes in the background.\nFix: a dialog no longer moves the cursor to another field right after you tapped or clicked into one.\nAlso includes 1.15.0: Product Catalog tab with all 100 products, and your own products (add, edit, delete; usable in Free Practice, in exported projects and in PC <-> phone sync).",
+  "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.16.0.exe",
+  "sha256": "CD5FC218B6BA134DDED2C98FC3B4C1EEE68852D1B81259BC4D989584A7C79465",
+  "notes": "New: three courses in Story Mode. What you played so far is the Starter course; the new Medium and Advanced courses have the same 11 chapters and the same number of levels (1100) and theory questions, but are harder: bigger projects with more functions, the harder variant of every task, no guided levels, theory from earlier (Medium) or all (Advanced) chapters and stricter stars.\nNew: Troubleshooting tab - 1100 service calls in the same 11 subjects as the chapters (wiring, building structure, addresses, group addresses, links, downloads, parameters, mixed faults, Group Monitor, lines and couplers, everything). Every subject gets harder from level 1 to 100.\nNew: nothing is lost when the window closes suddenly (crash, power loss, app swiped away). The level, quiz or project you were working on is saved continuously and the next start offers \"Continue where you left off\". A second copy of your progress survives even when the app is killed.\nYour existing progress is kept - it counts for the Starter course.",
   "message": "",
-  "published": "2026-11-29T15:48:05.113Z",
+  "published": "2026-11-29T17:25:59.209Z",
   "android": {
-    "version": "1.15.1",
+    "version": "1.16.0",
     "minVersion": "",
     "force": false,
-    "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.15.1.apk",
-    "sha256": "C086A06154AC00704CB106E1B86CCEF7C6F261498CC0C26CAC2E6037991BA0CE",
-    "notes": "Fix: text you type in a dialog (for example the number of rooms in \"Add Rooms\") is no longer lost when the screen refreshes in the background.\nFix: a dialog no longer moves the cursor to another field right after you tapped or clicked into one.\nAlso includes 1.15.0: Product Catalog tab with all 100 products, and your own products (add, edit, delete; usable in Free Practice, in exported projects and in PC <-> phone sync)."
+    "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.16.0.apk",
+    "sha256": "AE01B191BD0D2CA84057616905D0F7270E9200DF5263E9678D3F586B81ADCB14",
+    "notes": "New: three courses in Story Mode. What you played so far is the Starter course; the new Medium and Advanced courses have the same 11 chapters and the same number of levels (1100) and theory questions, but are harder: bigger projects with more functions, the harder variant of every task, no guided levels, theory from earlier (Medium) or all (Advanced) chapters and stricter stars.\nNew: Troubleshooting tab - 1100 service calls in the same 11 subjects as the chapters (wiring, building structure, addresses, group addresses, links, downloads, parameters, mixed faults, Group Monitor, lines and couplers, everything). Every subject gets harder from level 1 to 100.\nNew: nothing is lost when the window closes suddenly (crash, power loss, app swiped away). The level, quiz or project you were working on is saved continuously and the next start offers \"Continue where you left off\". A second copy of your progress survives even when the app is killed.\nYour existing progress is kept - it counts for the Starter course."
   }
 }
