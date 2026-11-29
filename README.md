@@ -1,17 +1,18 @@
 # KNX Academy – downloads
 
-Latest version: **1.15.0**
+Latest version: **1.15.1**
 
 | | Download | |
 |---|---|---|
-| **Android** (5.0 or newer) | [KNX-Academy-1.15.0.apk](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.15.0.apk) | always the newest: [KNX-Academy-latest.apk](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-latest.apk) |
-| **Windows** | [KNX-Academy-Setup-1.15.0.exe](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.15.0.exe) | always the newest: [KNX-Academy-Setup-latest.exe](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-latest.exe) |
-| **Web app** (phones, iPhone, browsers) | [open in the browser](https://Fearless96.github.io/knx-academy-releases/) | [ZIP for your own web server](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Web-1.15.0.zip) |
+| **Android** (5.0 or newer) | [KNX-Academy-1.15.1.apk](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.15.1.apk) | always the newest: [KNX-Academy-latest.apk](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-latest.apk) |
+| **Windows** | [KNX-Academy-Setup-1.15.1.exe](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.15.1.exe) | always the newest: [KNX-Academy-Setup-latest.exe](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-latest.exe) |
+| **Web app** (phones, iPhone, browsers) | [open in the browser](https://Fearless96.github.io/knx-academy-releases/) | [ZIP for your own web server](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Web-1.15.1.zip) |
 
-## What is new in 1.15.0
+## What is new in 1.15.1
 
-New: Product Catalog tab - see all 100 products with their details (order number, channels, mounting, supply, terminals) and search them.
-New: add your own products to the catalog. Choose a device type (push button, switch/dimming/blind/heating actuator, DALI gateway, binary input, detectors, controllers, weather sensor, meter, logic module, power supply or a load) and set name, manufacturer, order number, channels, DIN width and aux voltage. Own products work in Free Practice like the built-in ones (wiring, parameters, group objects, simulator, 3D), can be edited and deleted, travel with exported projects and are part of PC <-> phone sync.
+Fix: text you type in a dialog (for example the number of rooms in "Add Rooms") is no longer lost when the screen refreshes in the background.
+Fix: a dialog no longer moves the cursor to another field right after you tapped or clicked into one.
+Also includes 1.15.0: Product Catalog tab with all 100 products, and your own products (add, edit, delete; usable in Free Practice, in exported projects and in PC <-> phone sync).
 
 ## Install
 
@@ -23,7 +24,7 @@ New: add your own products to the catalog. Choose a device type (push button, sw
 
 ## Checksums (SHA-256)
 
-* KNX-Academy-1.15.0.apk: `b7051d61199f972ca0768386e9029b3dc32c13359dcd07fbd3bb6555e51ecb21`
-* KNX-Academy-Setup-1.15.0.exe: `db4ae7bd3db5b44c942c9a95461bdf0510d4a90f653949a2ede955cdd6cd17b2`
+* KNX-Academy-1.15.1.apk: `c086a06154ac00704cb106e1b86ccef7c6f261498cc0c26cac2e6037991ba0ce`
+* KNX-Academy-Setup-1.15.1.exe: `be5503145ea3d19af555acd257766fb535ff1854f3b7ba48103ffcc0417d40ad`
 
 `update.json` in this repository tells the installed apps which version is current.
