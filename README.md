@@ -1,16 +1,16 @@
 # KNX Academy – downloads
 
-Latest version: **1.14.1**
+Latest version: **1.14.2**
 
 | | Download | |
 |---|---|---|
-| **Android** (5.0 or newer) | [KNX-Academy-1.14.1.apk](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.14.1.apk) | always the newest: [KNX-Academy-latest.apk](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-latest.apk) |
-| **Windows** | [KNX-Academy-Setup-1.14.1.exe](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.14.1.exe) | always the newest: [KNX-Academy-Setup-latest.exe](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-latest.exe) |
-| **Web app** (phones, iPhone, browsers) | [open in the browser](https://Fearless96.github.io/knx-academy-releases/) | [ZIP for your own web server](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Web-1.14.1.zip) |
+| **Android** (5.0 or newer) | [KNX-Academy-1.14.2.apk](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.14.2.apk) | always the newest: [KNX-Academy-latest.apk](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-latest.apk) |
+| **Windows** | [KNX-Academy-Setup-1.14.2.exe](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.14.2.exe) | always the newest: [KNX-Academy-Setup-latest.exe](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-latest.exe) |
+| **Web app** (phones, iPhone, browsers) | [open in the browser](https://Fearless96.github.io/knx-academy-releases/) | [ZIP for your own web server](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Web-1.14.2.zip) |
 
-## What is new in 1.14.1
+## What is new in 1.14.2
 
-Fix: all terminals now fit inside the devices in the Cabinet & Wiring view and in the 3D installer - large devices (e.g. 8-fold blind actuators, 16-fold switch actuators) show their terminals in two rows, on the PC and on phones.
+New: every question of the theory tests is now in the KNX Handbook. Each chapter ends with "Questions about this chapter" - the question, the right answer and the explanation (questions with changing numbers as a worked example). All 341 questions, in the handbook tab and in the handbook inside the levels.
 
 ## Install
 
@@ -22,7 +22,7 @@ Fix: all terminals now fit inside the devices in the Cabinet & Wiring view and i
 
 ## Checksums (SHA-256)
 
-* KNX-Academy-1.14.1.apk: `c0f2bad2203055464113298d02efff8aff5a01a322f398475dd42fb1e526c864`
-* KNX-Academy-Setup-1.14.1.exe: `103fd55b52510580ee8a9c8bdc3f1939c73f3c74fcbddcd93fc1b7a5914034ca`
+* KNX-Academy-1.14.2.apk: `badf3381e8240978b8f20efdc92b7d83a8ce7ac255132c1ab46cad2ece49ae2b`
+* KNX-Academy-Setup-1.14.2.exe: `fe08d6f169c360c38a3ab7f46a62078397040fb71c4db8e8682c07905fb9f694`
 
 `update.json` in this repository tells the installed apps which version is current.

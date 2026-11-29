@@ -1,18 +1,18 @@
 {
-  "version": "1.14.1",
+  "version": "1.14.2",
   "minVersion": "",
   "force": false,
-  "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.14.1.exe",
-  "sha256": "103FD55B52510580EE8A9C8BDC3F1939C73F3C74FCBDDCD93FC1B7A5914034CA",
-  "notes": "Fix: all terminals now fit inside the devices in the Cabinet & Wiring view and in the 3D installer - large devices (e.g. 8-fold blind actuators, 16-fold switch actuators) show their terminals in two rows, on the PC and on phones.",
+  "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.14.2.exe",
+  "sha256": "FE08D6F169C360C38A3AB7F46A62078397040FB71C4DB8E8682C07905FB9F694",
+  "notes": "New: every question of the theory tests is now in the KNX Handbook. Each chapter ends with \"Questions about this chapter\" - the question, the right answer and the explanation (questions with changing numbers as a worked example). All 341 questions, in the handbook tab and in the handbook inside the levels.",
   "message": "",
-  "published": "2026-11-28T19:40:28.387Z",
+  "published": "2026-11-29T11:41:48.350Z",
   "android": {
-    "version": "1.14.1",
+    "version": "1.14.2",
     "minVersion": "",
     "force": false,
-    "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.14.1.apk",
-    "sha256": "C0F2BAD2203055464113298D02EFFF8AFF5A01A322F398475DD42FB1E526C864",
-    "notes": "Fix: all terminals now fit inside the devices in the Cabinet & Wiring view and in the 3D installer - large devices (e.g. 8-fold blind actuators, 16-fold switch actuators) show their terminals in two rows, on the PC and on phones."
+    "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.14.2.apk",
+    "sha256": "BADF3381E8240978B8F20EFDC92B7D83A8CE7AC255132C1AB46CAD2ECE49AE2B",
+    "notes": "New: every question of the theory tests is now in the KNX Handbook. Each chapter ends with \"Questions about this chapter\" - the question, the right answer and the explanation (questions with changing numbers as a worked example). All 341 questions, in the handbook tab and in the handbook inside the levels."
   }
 }
