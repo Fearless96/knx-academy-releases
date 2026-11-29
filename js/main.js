@@ -25,13 +25,16 @@ const ACT = {
   /* ---- home ---- */
   homeTab: a => { A.homeTab = a; render(); },
   chapSel: a => { A.chapSel = +a; render(); },
+  tChapSel: a => { A.tChap = +a; render(); },
+  /* Story Mode: Starter / Medium / Advanced – stays on the same chapter if it is open there */
+  courseSel: a => { const i = +a, same = i * 11 + (A.chapSel % 11); let c = chapUnlocked(same) ? same : i * 11; if (c === i * 11) for (let x = i * 11; x < i * 11 + 11; x++) if (chapUnlocked(x)) c = x; A.chapSel = chapUnlocked(same) ? same : c; SAVE.course = i; persist(); render(); },
   lessonSel: a => { A.lessonSel = +a; render(); },
   lesson: a => { if (A.screen === 'home') { A.homeTab = 'handbook'; A.lessonSel = Math.max(0, LESSONS.findIndex(l => l.id === a)); A.modal = null; render(); } else lessonModal(a); },
   handbook: () => lessonModal(A.level ? A.level.chapter.lesson : 'intro'),
   startInst: a => { const n = +a; if (!instUnlocked(n)) return toast('This level is still locked.', 'warn'); A.instChap = Math.floor((n - 1) / 100); startInstLevel(n); },
   instChap: a => { A.instChap = +a; render(); },
-  startLevel: a => { const n = +a; if (!lvUnlocked(n)) return toast('This level is still locked.', 'warn'); A.chapSel = Math.floor((n - 1) / 100); startLevel(n); },
-  goHome: () => { A.modal = null; A.waitProg = null; if (A.level && A.level.inst) { A.instChap = Math.floor((A.level.n - 1) / 100); A.homeTab = 'installer'; } else if (A.level) A.chapSel = Math.floor((A.level.n - 1) / 100); A.screen = 'home'; A.level = null; A.lvData = null; A.quiz = null; render(); },
+  startLevel: a => { const n = +a; if (!lvUnlocked(n)) return toast('This level is still locked.', 'warn'); const c = Math.floor((n - 1) / 100); if (c >= 33) A.tChap = c; else A.chapSel = c; startLevel(n); },
+  goHome: () => { A.modal = null; A.waitProg = null; if (A.level && A.level.inst) { A.instChap = Math.floor((A.level.n - 1) / 100); A.homeTab = 'installer'; } else if (A.level) { const c = Math.floor((A.level.n - 1) / 100); if (c >= 33) { A.tChap = c; A.homeTab = 'trouble'; } else A.chapSel = c; } A.screen = 'home'; A.level = null; A.lvData = null; A.quiz = null; render(); },
   quitLevel: () => ACT.goHome(),
   restartLevel: () => { if (A.level) (A.level.inst ? startInstLevel : startLevel)(A.level.n); },
   newProj: () => modal('New project', `<div class="frm"><label>Project name</label><input type="text" id="npName" value="My KNX house" autofocus><label>Automatic addresses</label><label><input type="checkbox" id="npAuto" checked> Assign individual addresses automatically</label></div><p style="color:var(--tx3);font-size:12px">The project starts with one building, a ground floor, Area 1 with main line 1.0 and line 1.1.</p>`, [{ label: 'Cancel', act: 'closeModal' }, { label: 'Create', act: 'doNewProj', pri: true }]),

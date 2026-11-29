@@ -278,7 +278,7 @@ const fnHow = f => {
 };
 
 /* --------------------------- Level type generators ----------------------- */
-function funcMix(r, n, kinds, statusP = 0) { const out = []; for (let i = 0; i < n; i++) out.push({ kind: U.pick(r, kinds), status: r() < statusP }); return out; }
+function funcMix(r, n, kinds, statusP = 0) { n = Math.min(12, n + (LVX.extraF || 0)); const out = []; for (let i = 0; i < n; i++) out.push({ kind: U.pick(r, kinds), status: r() < statusP }); return out; }
 const objsFor = {
   wire(r, k, d) {
     const ms = k % 10 === 9;
@@ -620,9 +620,30 @@ const objsFor = {
   },
 };
 
+/* ------------------------------- Courses --------------------------------
+   Starter (levels 1–1100), Medium (1101–2200) and Advanced (2201–3300): the same 11 chapters, the same level
+   types and the same number of levels and theory questions. Medium and Advanced start further up the difficulty
+   curve of every chapter, add more functions per project, have no guided levels and award stars more strictly.
+   Troubleshooting (3301–4400, js/trouble.js) has 11 subjects with 100 fault-finding levels each. */
+const COURSES = [
+  { id: 'starter', name: 'Starter course', short: 'Starter', off: 0, sub: 'From your first bus cable to Master Integrator – with guided levels and step-by-step hints.' },
+  { id: 'medium', name: 'Medium course', short: 'Medium', off: 30, sub: 'Same chapters, bigger jobs: every chapter starts where the Starter course gets serious, with more functions per project and stricter stars.' },
+  { id: 'advanced', name: 'Advanced course', short: 'Advanced', off: 60, sub: 'For professionals: the hardest variant of every task, the largest projects, mixed theory from all chapters and stars only for flawless work.' },
+];
+const COURSE_LEVELS = 1100, TROUBLE_BASE = 3 * COURSE_LEVELS, ALL_LEVELS = TROUBLE_BASE + COURSE_LEVELS;
+let LVX = { course: 0, extraF: 0 };   // difficulty context while a level is being generated
+const courseOf = n => Math.min(3, Math.floor((n - 1) / COURSE_LEVELS));
+const localN = n => ((n - 1) % COURSE_LEVELS) + 1;
+const courseK = (k, course) => { const off = (COURSES[course] || COURSES[0]).off, x = k + off; return x <= 99 ? x : 90 + (k % 10); };   // keeps milestones on x-10
+const courseExtraF = (k, course) => course === 1 ? 1 + (k >= 50 ? 1 : 0) : course === 2 ? 2 + Math.floor(k / 34) : 0;
+/* level ids that are the same every time a level is generated (needed to resume a level after a restart) */
+function withLevelIds(n, f) { const uid = U.uid; let i = 0; U.uid = (pfx = 'id') => `${pfx}_L${n}x${(++i).toString(36)}`; try { return f(); } finally { U.uid = uid; } }
+
 /* ------------------------------- Level index ----------------------------- */
 const quizAt = (k, every) => k % every === every - 1 && k % 10 !== 9;
 function levelType(n) {
+  if (courseOf(n) === 3) return 'trouble';
+  n = localN(n);
   const c = Math.floor((n - 1) / 100), k = (n - 1) % 100;
   const q = t => 'quiz:' + t;
   switch (c) {
@@ -639,22 +660,27 @@ function levelType(n) {
     default: { if (k === 99) return 'final'; const t = ['project', 'fault', 'multi', 'bigproject', 'wire', 'ia', 'quiz:mixed'][k % 7]; return t === 'quiz:mixed' && k % 10 === 9 ? 'bigproject' : t; }
   }
 }
-const TYPE_NAMES = { wire: 'Wiring', bld: 'Building structure', ia: 'Addressing', ga: 'Group addresses', link: 'Linking', program: 'Commissioning', func: 'Functions', project: 'Complete project', bigproject: 'Large project', fault: 'Fault finding', multi: 'Multi-line', final: 'Final exam', quiz: 'Theory' };
+const TYPE_NAMES = { wire: 'Wiring', bld: 'Building structure', ia: 'Addressing', ga: 'Group addresses', link: 'Linking', program: 'Commissioning', func: 'Functions', project: 'Complete project', bigproject: 'Large project', fault: 'Fault finding', multi: 'Multi-line', final: 'Final exam', quiz: 'Theory', trouble: 'Troubleshooting' };
 const TOTAL_LEVELS = 1100;
 
 function getLevel(n) {
-  const c = Math.floor((n - 1) / 100), k = (n - 1) % 100, ch = CHAPTERS[c];
+  const course = courseOf(n);
+  if (course === 3) return getTroubleLevel(n);
+  const ln = localN(n), c = Math.floor((ln - 1) / 100), k = (ln - 1) % 100, ch = CHAPTERS[c];
   const type = levelType(n), base = type.split(':')[0];
-  const d = Math.min(1, k / 99);
-  const lv = { n, chapter: ch, k, type, base, typeName: TYPE_NAMES[base], milestone: k % 10 === 9, guided: k < 3 || ((c === 0 || c === 1) && k < 6) };
-  lv.title = `${ch.n}-${String(k + 1).padStart(2, '0')}  ${lv.typeName}${lv.milestone ? ' ★ Milestone' : ''}`;
+  const ke = course ? courseK(k, course) : k, d = Math.min(1, ke / 99);
+  const lv = { n, course, chapter: ch, chapIdx: course * 11 + c, k, type, base, typeName: TYPE_NAMES[base], milestone: k % 10 === 9, guided: course === 0 && (k < 3 || ((c === 0 || c === 1) && k < 6)) };
+  lv.title = `${course ? COURSES[course].short + ' ' : ''}${ch.n}-${String(k + 1).padStart(2, '0')}  ${lv.typeName}${lv.milestone ? ' ★ Milestone' : ''}`;
   lv.make = () => {
     const r = U.rng(n * 2654435761 + 12345);
     if (base === 'quiz' || base === 'final') {
       // questions are chosen at random each time, avoiding questions you saw recently
       const rq = U.rng((Date.now() ^ (n * 7919)) >>> 0);
-      const topics = type === 'final' || type.endsWith('mixed') ? QUIZ.topics : [type.split(':')[1]];
-      const nq = base === 'final' ? 12 : Math.min(5, 3 + Math.floor(d * 2) + (lv.milestone ? 1 : 0));
+      const own = type.split(':')[1];
+      // Starter: the chapter's topic. Medium: also topics of the chapters before. Advanced: every topic.
+      const earlier = [...new Set(CHAPTERS.slice(0, c).map((x, i) => levelType(i * 100 + 6).split(':')[1]).filter(t => t && QUIZ.topics.includes(t)))];
+      const topics = type === 'final' || own === 'mixed' || course === 2 ? QUIZ.topics : course === 1 && earlier.length ? [own, own, ...earlier] : [own];
+      const nq = base === 'final' ? 12 : Math.min(5, 3 + Math.floor((k / 99) * 2) + (lv.milestone ? 1 : 0));
       const qs = []; let tq = U.shuffle(rq, topics), ti = 0;
       for (let g = 0; qs.length < nq && g < 100; g++) {
         const x = QUIZ.question(tq[ti++ % tq.length], rq);
@@ -662,13 +688,17 @@ function getLevel(n) {
         qs.push(x); QUIZ.recent.push(x.key);
       }
       if (QUIZ.recent.length > 200) QUIZ.recent.splice(0, QUIZ.recent.length - 200);
-      return { quiz: qs, brief: base === 'final' ? 'The final theory exam. Answer every question – 12 of them.' : `Theory check: ${qs.length} questions. Wrong answers are explained – try again until you get it right.` };
+      const what = course === 2 ? ' from all chapters' : course === 1 && topics.length > 1 ? ' (this chapter and the ones before)' : '';
+      return { quiz: qs, brief: base === 'final' ? 'The final theory exam. Answer every question – 12 of them.' : `Theory check${what}: ${qs.length} questions. Wrong answers are explained – try again until you get it right.` };
     }
-    let res;
-    if (base === 'bigproject') res = objsFor.project(r, 80, 1, true);
-    else if (c === 10 && (base === 'wire' || base === 'ia')) res = objsFor[base](r, 80 + (k % 20), 1);
-    else res = objsFor[base](r, k, d);
-    return res;
+    LVX = { course, extraF: courseExtraF(k, course) };
+    try {
+      return withLevelIds(n, () => {
+        if (base === 'bigproject') return objsFor.project(r, 80, 1, true);
+        if (c === 10 && (base === 'wire' || base === 'ia')) return objsFor[base](r, 80 + (k % 20), 1);
+        return objsFor[base](r, ke, d);
+      });
+    } finally { LVX = { course: 0, extraF: 0 }; }
   };
   return lv;
 }

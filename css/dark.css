@@ -101,6 +101,8 @@ html.dark .m-grip span{background:#3a4045}
 html.dark .tcard{background:#1c1c1c}
 html.dark .tcard:hover{background:#15222b}
 html.dark .tbar{background:#272c30}
+html.dark .course{background:#1c1c1c}
+html.dark .course.on{background:#222d1a}
 html.dark [style*="background:#e7ebee"]{background:#272c30!important}
 html.dark [style*="background:#eef6fd"]{background:#142432!important}
 html.dark [style*="background:#f2f9ee"]{background:#222e1b!important}

@@ -329,7 +329,8 @@ function getInstLevel(n) {
   const typeOf = () => c === 0 ? (k < 20 ? 'Bus wiring' : 'Field installation') : c === 1 ? 'Cabinet building' : c === 2 ? 'Rough-in & final fix' : c === 3 ? (k % 3 === 2 ? 'Extension' : 'Service call') : (ms ? 'Large project A–Z' : 'Project A–Z');
   const lv = { n, inst: true, chapter: ch, k, milestone: ms, typeName: typeOf(), base: 'inst', guided: k < 3 };
   lv.title = `I${ch.n}-${String(k + 1).padStart(2, '0')}  ${lv.typeName}${ms ? ' ★' : ''}`;
-  lv.make = () => {
+  lv.make = () => withLevelIds('I' + n, () => instMake());
+  const instMake = () => {
     const r = U.rng(n * 7349 + 991);
     const mix = (a) => funcMix(r, a[0], a[1]);
     let spec, cfg, pre;

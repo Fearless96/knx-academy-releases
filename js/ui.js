@@ -54,7 +54,7 @@ const E = U.esc;
 
 /* ------------------------------- App state ------------------------------- */
 const A = {
-  screen: 'home', homeTab: 'story', chapSel: 0, lessonSel: 0,
+  screen: 'home', homeTab: 'story', chapSel: 0, tChap: 33, lessonSel: 0,
   p: null, sandboxId: null, level: null, lvData: null,
   view: 'buildings', sel: null, devTab: 'objects', paramPage: 0, rightTab: 'props', missionOpen: true,
   ribbon: 'home', bottomOpen: true, bottomTab: 'monitor', monitorOn: true, monitor: [], msgs: [], tgCount: 0,
@@ -62,10 +62,55 @@ const A = {
   mistakes: 0, hints: 0, done: false, objDone: [], waitProg: null, busy: null, modal: null, quiz: null,
 };
 const SAVE_KEY = 'knxa_save_v1', PROJ_KEY = 'knxa_projects_v1';
+/* a second copy of the saved data that survives a sudden close: the browser keeps the newest localStorage
+   changes in memory for a few seconds. Android app: a file, written at once; PC / web: IndexedDB. At start the
+   newer of the two copies is used. */
+const DUR = {
+  KEYS: [SAVE_KEY, PROJ_KEY, 'knxa_session_v1'],
+  and: () => !!(window.KNXAndroid && window.KNXAndroid.backupWrite),
+  /* time of the local copy: 0 = none; data without a time (older app versions, written from outside) always wins */
+  tOf: k => { try { return localStorage.getItem(k) === null ? 0 : +(localStorage.getItem(k + '@t') || Infinity); } catch (e) { return Infinity; } },
+  db: null, ready: false, restoring: false, queue: {},
+  open() {
+    if (DUR.db || !window.indexedDB) return DUR.db || Promise.reject(new Error('no IndexedDB'));
+    return (DUR.db = new Promise((ok, no) => { const r = indexedDB.open('knxa_backup', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
+  },
+  backup(k, j, t) {
+    t = t || Date.now();
+    if (DUR.and()) { try { window.KNXAndroid.backupWrite(k, t + '\n' + j); } catch (e) { /* app without backup support */ } return; }
+    if (!DUR.ready) { DUR.queue[k] = { t, j }; return; }   // until the backup was checked at start
+    DUR.open().then(db => db.transaction('kv', 'readwrite').objectStore('kv').put({ t, j }, k)).catch(() => {});
+  },
+  apply(k, t, j) { try { if (j) localStorage.setItem(k, j); else localStorage.removeItem(k); localStorage.setItem(k + '@t', String(t)); } catch (e) { /* storage unavailable */ } },
+  /* Android: synchronous, before the progress is read */
+  restoreSync() {
+    if (!DUR.and() || !window.KNXAndroid.backupRead) return;
+    for (const k of DUR.KEYS) { try { const b = window.KNXAndroid.backupRead(k) || '', i = b.indexOf('\n'); if (i < 1) continue; const t = +b.slice(0, i); if (t > DUR.tOf(k)) DUR.apply(k, t, b.slice(i + 1)); } catch (e) { /* no backup */ } }
+  },
+  /* PC / web: IndexedDB is asynchronous – if it holds newer data, take it and start again once */
+  restoreAsync() {
+    const go = () => { DUR.ready = true; const q = DUR.queue; DUR.queue = {}; for (const k in q) DUR.backup(k, q[k].j, q[k].t); };
+    if (DUR.and() || !window.indexedDB) return go();
+    DUR.open().then(db => new Promise(ok => { const st = db.transaction('kv').objectStore('kv'), out = {}; let left = DUR.KEYS.length; for (const k of DUR.KEYS) { const r = st.get(k); r.onsuccess = () => { out[k] = r.result; if (!--left) ok(out); }; r.onerror = () => { if (!--left) ok(out); }; } })).then(out => {
+      let newer = false;
+      let again = false; try { again = sessionStorage.getItem('knxa_restored') === '1'; sessionStorage.removeItem('knxa_restored'); } catch (e) { /* no sessionStorage */ }
+      if (!again) for (const k of DUR.KEYS) { const x = out[k]; if (x && x.t > DUR.t0[k]) { DUR.apply(k, x.t, x.j); newer = true; } }   // compared with the data this page started with
+      if (newer && !again) { DUR.restoring = true; try { sessionStorage.setItem('knxa_restored', '1'); } catch (e) { /* no sessionStorage */ } location.reload(); return; }
+      go();
+    }).catch(go);
+  },
+};
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
+  set(k, v) {
+    if (DUR.restoring) return;   // the page is about to restart with the restored data
+    const j = JSON.stringify(v), t = Date.now();
+    try { localStorage.setItem(k, j); localStorage.setItem(k + '@t', String(t)); } catch (e) { /* storage unavailable */ }
+    if (DUR.KEYS.includes(k)) DUR.backup(k, j, t);
+  },
 };
+DUR.restoreSync();
+DUR.t0 = Object.fromEntries(DUR.KEYS.map(k => [k, DUR.tOf(k)]));
 let SAVE = store.get(SAVE_KEY, { levels: {}, intro: {}, unlockAll: false, name: '' });
 function migrateSave(S) {
   // v2 inserted chapter 2 "Building the Building": shift old progress of level 101+ by 100 levels
@@ -81,6 +126,8 @@ function migrateSave(S) {
   return S;
 }
 SAVE = migrateSave(SAVE);
+DUR.restoreAsync();
+if (SAVE.course > 0) A.chapSel = Math.min(2, SAVE.course) * 11;
 QUIZ.recent.push(...SAVE.recentQ);
 const persist = () => { SAVE.recentQ = QUIZ.recent.slice(-200); store.set(SAVE_KEY, SAVE); };
 
@@ -121,12 +168,14 @@ function render() {
   if (A.screen === 'work' && A.view === 'cabinet') requestAnimationFrame(drawWires);
 }
 function shell(inner, home) {
-  return `<div class="shell" style="grid-template-rows:34px 1fr 24px"><div class="titlebar"><div class="logo">KA</div>${THEME.btn('tb-btn')}${typeof ORIENT !== 'undefined' ? ORIENT.btn('tb-btn') : ''}<span class="app">KNX Academy</span><span class="proj">— Training Engineering Tool</span><span class="sp"></span><span style="font-size:12px;color:#9fb0bf">${E(SAVE.name || '')}</span></div>${inner}<div class="statusbar"><span>KNX Academy ${E(APP_VERSION)} · ${TOTAL_LEVELS} story + ${INST_TOTAL} installer levels</span><span class="sp"></span><span>${levelsDone()} story + ${instDone()} installer levels completed · ${totalStars()} ★</span></div></div>`;
+  return `<div class="shell" style="grid-template-rows:34px 1fr 24px"><div class="titlebar"><div class="logo">KA</div>${THEME.btn('tb-btn')}${typeof ORIENT !== 'undefined' ? ORIENT.btn('tb-btn') : ''}<span class="app">KNX Academy</span><span class="proj">— Training Engineering Tool</span><span class="sp"></span><span style="font-size:12px;color:#9fb0bf">${E(SAVE.name || '')}</span></div>${inner}<div class="statusbar"><span>KNX Academy ${E(APP_VERSION)} · ${3 * COURSE_LEVELS} course + ${TROUBLE_TOTAL} troubleshooting + ${INST_TOTAL} installer levels</span><span class="sp"></span><span>${levelsDone()} + ${instDone()} installer levels completed · ${totalStars()} ★</span></div></div>`;
 }
 const levelsDone = () => Object.keys(SAVE.levels).length;
 const totalStars = () => Object.values(SAVE.levels).reduce((a, b) => a + b, 0);
 const chapDone = c => { let n = 0; for (let i = c * 100 + 1; i <= c * 100 + 100; i++) if (SAVE.levels[i]) n++; return n; };
-const chapUnlocked = c => SAVE.unlockAll || c === 0 || chapDone(c - 1) >= 10;
+const chapUnlocked = c => SAVE.unlockAll || c % 11 === 0 || chapDone(c - 1) >= 10;   // every course and the troubleshooting track start with an open chapter 1
+const chapInfo = c => c >= 33 ? TROUBLE_CHAPTERS[c - 33] : CHAPTERS[c % 11];
+const courseDone = i => { let n = 0; for (let x = i * COURSE_LEVELS + 1; x <= (i + 1) * COURSE_LEVELS; x++) if (SAVE.levels[x]) n++; return n; };
 const lvUnlocked = n => { const c = Math.floor((n - 1) / 100); if (!chapUnlocked(c)) return false; return SAVE.unlockAll || (n - 1) % 100 === 0 || !!SAVE.levels[n - 1] || !!SAVE.levels[n]; };
 const instDone = () => Object.keys(SAVE.inst).length;
 const instChapDone = c => { let n = 0; for (let i = c * 100 + 1; i <= c * 100 + 100; i++) if (SAVE.inst[i]) n++; return n; };
@@ -136,9 +185,10 @@ const rank = () => RANKS[Math.min(RANKS.length - 1, Math.floor(levelsDone() / 10
 
 /* --------------------------------- Home ---------------------------------- */
 function homeHTML() {
-  const tabs = [['story', 'story', 'Story Mode'], ['theory', 'hint', 'Theory'], ['installer', 'cabinet', 'Installer Mode (3D)'], ['practice', 'practice', 'Free Practice'], ['catalog', 'catalog', 'Product Catalog'], ['handbook', 'book', 'KNX Handbook'], ['profile', 'profile', 'Profile & Progress'], ['settings', 'settings', 'Settings']];
+  const tabs = [['story', 'story', 'Story Mode'], ['trouble', 'diag', 'Troubleshooting'], ['theory', 'hint', 'Theory'], ['installer', 'cabinet', 'Installer Mode (3D)'], ['practice', 'practice', 'Free Practice'], ['catalog', 'catalog', 'Product Catalog'], ['handbook', 'book', 'KNX Handbook'], ['profile', 'profile', 'Profile & Progress'], ['settings', 'settings', 'Settings']];
   let main = '';
   if (A.homeTab === 'story') main = storyHTML();
+  if (A.homeTab === 'trouble') main = troubleHTML();
   if (A.homeTab === 'theory') main = theoryHTML();
   if (A.homeTab === 'installer') main = installerHTML();
   if (A.homeTab === 'practice') main = practiceHTML();
@@ -146,22 +196,35 @@ function homeHTML() {
   if (A.homeTab === 'catalog') main = typeof productCatalogHTML === 'function' ? productCatalogHTML() : '';
   if (A.homeTab === 'profile') main = profileHTML();
   if (A.homeTab === 'settings') main = settingsHTML();
-  return `<div class="home"><div class="hnav">${tabs.map(t => `<div class="hi ${A.homeTab === t[0] ? 'on' : ''}" data-act="homeTab" data-arg="${t[0]}">${ic(t[1])}${t[2]}</div>`).join('')}<div class="rank">Rank<b>${rank()}</b>${levelsDone()} / ${TOTAL_LEVELS} levels · ${totalStars()} ★</div></div><div class="hmain" data-sk="home">${main}</div></div>`;
+  return `<div class="home"><div class="hnav">${tabs.map(t => `<div class="hi ${A.homeTab === t[0] ? 'on' : ''}" data-act="homeTab" data-arg="${t[0]}">${ic(t[1])}${t[2]}</div>`).join('')}<div class="rank">Rank<b>${rank()}</b>${levelsDone()} / ${ALL_LEVELS} levels · ${totalStars()} ★</div></div><div class="hmain" data-sk="home">${main}</div></div>`;
+}
+/* chapter overview + level grid, shared by the three courses and the troubleshooting track (c = global chapter 0–43) */
+function chapterPage(c, chs, first, label, selAct) {
+  const ch = chapInfo(c), who = CAST[ch.who], b = c * 100;
+  let next = 0; for (let n = b + 1; n <= b + 100; n++) if (!SAVE.levels[n] && lvUnlocked(n)) { next = n; break; }
+  const grid = [];
+  for (let n = b + 1; n <= b + 100; n++) {
+    const st = SAVE.levels[n], un = lvUnlocked(n), k = (n - 1) % 100, t = levelType(n).split(':')[0], tn = c >= 33 ? ch.title : TYPE_NAMES[t];
+    grid.push(`<div class="lv ${st ? 'done' : ''} ${un ? '' : 'locked'} ${k % 10 === 9 ? 'ms' : ''} ${n === next ? 'cur' : ''}" ${un ? `data-act="startLevel" data-arg="${n}"` : ''} title="Level ${k + 1} – ${tn}">${k + 1}<span class="lt">${un ? (c >= 33 ? (k < 15 ? 'Easy' : k < 50 ? 'Service' : k < 70 ? 'Tricky' : 'Expert') : TYPE_NAMES[t].split(' ')[0]) : '🔒'}</span><span class="stars">${st ? '★'.repeat(st) + '☆'.repeat(3 - st) : ''}</span></div>`);
+  }
+  return `<div class="chapters">${chs.map((x, i) => { const ci = first + i, dn = chapDone(ci), un = chapUnlocked(ci); return `<div class="chap ${c === ci ? 'on' : ''} ${un ? '' : 'locked'}" data-act="${selAct}" data-arg="${ci}"><div class="cn">${label} ${x.n} ${un ? '' : '🔒'}</div><div class="ct">${x.title}</div><div class="cs">${x.sub}</div><div class="cbar"><i style="width:${dn}%"></i></div><span class="cst">${dn}/100</span></div>`; }).join('')}</div>
+  <div class="storybox"><div class="av" style="background:${who.col}">${who.av}</div><div><b>${who.name}</b> <span style="color:var(--tx3)">· ${who.role}</span><div style="margin-top:4px">${ch.intro}</div>${next ? `<div style="margin-top:10px"><button class="btn pri" data-act="startLevel" data-arg="${next}">▶ Continue: Level ${(next - 1) % 100 + 1}</button> <button class="btn" data-act="lesson" data-arg="${ch.lesson}">${'📖'} Read the lesson</button></div>` : ''}</div></div>
+  <h3 style="margin:6px 0 10px">${label} ${ch.n}: ${ch.title}</h3>${chapUnlocked(c) ? `<div class="lvgrid">${grid.join('')}</div>` : `<div class="card">🔒 Complete 10 levels of ${label.toLowerCase()} ${ch.n - 1} to unlock this one (or enable <i>Unlock all levels</i> in Settings).</div>`}`;
 }
 function storyHTML() {
-  const c = A.chapSel, ch = CHAPTERS[c], who = CAST[ch.who];
-  let next = 0; for (let n = c * 100 + 1; n <= c * 100 + 100; n++) if (!SAVE.levels[n] && lvUnlocked(n)) { next = n; break; }
-  const grid = [];
-  for (let n = c * 100 + 1; n <= c * 100 + 100; n++) {
-    const st = SAVE.levels[n], un = lvUnlocked(n), k = (n - 1) % 100, t = levelType(n).split(':')[0];
-    grid.push(`<div class="lv ${st ? 'done' : ''} ${un ? '' : 'locked'} ${k % 10 === 9 ? 'ms' : ''} ${n === next ? 'cur' : ''}" ${un ? `data-act="startLevel" data-arg="${n}"` : ''} title="Level ${n} – ${TYPE_NAMES[t]}">${k + 1}<span class="lt">${un ? TYPE_NAMES[t].split(' ')[0] : '🔒'}</span><span class="stars">${st ? '★'.repeat(st) + '☆'.repeat(3 - st) : ''}</span></div>`);
-  }
+  if (A.chapSel >= 33) A.chapSel = 0;
+  const course = Math.floor(A.chapSel / 11), C = COURSES[course];
   const upd = UPD.state.status === 'available' && UPD.state.info ? `<div class="card" style="border-color:#a9d18e;background:#f2f9ee;display:flex;gap:10px;align-items:center"><b>↑ Update available: version ${E(UPD.state.info.version)}</b><span style="flex:1;color:var(--tx3)">You have ${E(APP_VERSION)}</span><button class="btn pri" data-act="updDialog">Details</button></div>` : '';
   const inst = typeof PWA !== 'undefined' && PWA.web && !PWA.framed && !PWA.standalone() ? `<div class="card" style="display:flex;gap:10px;align-items:center;border-color:#9cc5ea;background:#eef6fd"><span style="font-size:22px">📱</span><div style="flex:1"><b>Install KNX Academy on this device</b><br><span style="font-size:12px;color:var(--tx3)">Opens full-screen from its own icon and works offline.</span></div><button class="btn pri" data-act="pwaInstall">Install</button></div>` : '';
-  return `${upd}${inst}<h1>Story Mode</h1><p class="lead">Start as an apprentice at Voltara Installations and work your way up to KNX Master Integrator. ${TOTAL_LEVELS} levels in ${CHAPTERS.length} chapters. A chapter unlocks after completing 10 levels of the previous one.</p>
-  <div class="chapters">${CHAPTERS.map((x, i) => { const dn = chapDone(i), un = chapUnlocked(i); return `<div class="chap ${A.chapSel === i ? 'on' : ''} ${un ? '' : 'locked'}" data-act="chapSel" data-arg="${i}"><div class="cn">Chapter ${x.n} ${un ? '' : '🔒'}</div><div class="ct">${x.title}</div><div class="cs">${x.sub}</div><div class="cbar"><i style="width:${dn}%"></i></div><span class="cst">${dn}/100</span></div>`; }).join('')}</div>
-  <div class="storybox"><div class="av" style="background:${who.col}">${who.av}</div><div><b>${who.name}</b> <span style="color:var(--tx3)">· ${who.role}</span><div style="margin-top:4px">${ch.intro}</div>${next ? `<div style="margin-top:10px"><button class="btn pri" data-act="startLevel" data-arg="${next}">▶ Continue: Level ${(next - 1) % 100 + 1}</button> <button class="btn" data-act="lesson" data-arg="${ch.lesson}">${'📖'} Read the lesson</button></div>` : ''}</div></div>
-  <h3 style="margin:6px 0 10px">Chapter ${ch.n}: ${ch.title}</h3>${chapUnlocked(c) ? `<div class="lvgrid">${grid.join('')}</div>` : `<div class="card">🔒 Complete 10 levels of chapter ${c} to unlock this chapter (or enable <i>Unlock all levels</i> in Settings).</div>`}`;
+  const tabs = `<div class="courses">${COURSES.map((x, i) => `<div class="course ${i === course ? 'on' : ''}" data-act="courseSel" data-arg="${i}"><b>${['🟢', '🟠', '🔴'][i]} ${x.name}</b><span>${courseDone(i)} / ${COURSE_LEVELS} levels</span></div>`).join('')}</div>`;
+  return `${upd}${inst}<h1>Story Mode <span style="font-weight:400;color:var(--tx2)">– ${C.name}</span></h1>${tabs}<p class="lead">${C.sub} ${COURSE_LEVELS} levels in ${CHAPTERS.length} chapters${course ? ' – the same chapters and the same number of theory questions as the Starter course, but harder' : ''}. A chapter unlocks after completing 10 levels of the previous one.</p>
+  ${chapterPage(A.chapSel, CHAPTERS, course * 11, 'Chapter', 'chapSel')}`;
+}
+function troubleHTML() {
+  if (!(A.tChap >= 33)) A.tChap = 33;
+  const done = courseDone(3);
+  return `<h1>Troubleshooting</h1><p class="lead">Service calls: every level starts from a working installation that somebody broke. Find the faults with the Cabinet, the Group Monitor, the Topology and the download columns – and fix them. The same ${TROUBLE_CHAPTERS.length} subjects as the chapters of the courses, ${TROUBLE_TOTAL} levels; each subject gets harder from level 1 to 100: more faults, bigger installations, subtler faults and fewer free hints. <b>${done} / ${TROUBLE_TOTAL}</b> solved.</p>
+  ${chapterPage(A.tChap, TROUBLE_CHAPTERS, 33, 'Subject', 'tChapSel')}`;
 }
 function installerHTML() {
   const c = A.instChap || 0, ch = INST_CHAPTERS[c], who = CAST[ch.who];
@@ -200,11 +263,14 @@ function handbookHTML() {
 function profileHTML() {
   const done = levelsDone(), types = {};
   for (const n in SAVE.levels) { const t = levelType(+n).split(':')[0]; types[t] = (types[t] || 0) + 1; }
-  const cert = SAVE.levels[TOTAL_LEVELS];
+  const certs = [...COURSES.map((x, i) => [x.name, (i + 1) * COURSE_LEVELS, ['KNX Master Integrator', 'KNX Senior Integrator', 'KNX Expert Integrator'][i]]), ['Troubleshooting', ALL_LEVELS, 'KNX Master Troubleshooter']].filter(x => SAVE.levels[x[1]]);
+  const row = (name, i) => { const dn = courseDone(i); return `<tr><td><b>${name}</b></td><td style="width:50%"><div class="cbar" style="height:7px;background:#e7ebee;border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:${dn / COURSE_LEVELS * 100}%;background:var(--acc)"></i></div></td><td>${dn} / ${COURSE_LEVELS}</td></tr>`; };
   return `<h1>Profile & Progress</h1><p class="lead">Your current rank: <b>${rank()}</b></p>
-  <div class="stats"><div class="stat"><b>${done}</b><span>levels completed</span></div><div class="stat"><b>${totalStars()}</b><span>stars of ${TOTAL_LEVELS * 3}</span></div><div class="stat"><b>${CHAPTERS.filter((_, i) => chapDone(i) === 100).length}</b><span>chapters completed</span></div><div class="stat"><b>${Math.round(done / TOTAL_LEVELS * 100)} %</b><span>story progress</span></div></div><div class="stats"><div class="stat"><b>${instDone()}</b><span>installer levels (3D) of ${INST_TOTAL}</span></div><div class="stat"><b>${Object.values(SAVE.inst).reduce((a, b) => a + b, 0)}</b><span>installer stars</span></div><div class="stat"><b>${INST_CHAPTERS.filter((_, i) => instChapDone(i) === 100).length}</b><span>installer chapters done</span></div><div class="stat"><b>${Object.keys(CAT).length}</b><span>products in the catalog</span></div></div>
-  <div class="card"><b>Skills</b><table class="grid" style="margin-top:6px">${Object.entries(TYPE_NAMES).map(([k, v]) => `<tr><td>${v}</td><td style="width:60%"><div class="cbar" style="height:7px;background:#e7ebee;border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100, (types[k] || 0))}%;background:var(--acc)"></i></div></td><td>${types[k] || 0}</td></tr>`).join('')}</table></div>
-  ${cert ? `<div class="cert"><div>VOLTARA INSTALLATIONS · KNX ACADEMY</div><h2>Certificate of Mastery</h2><p>This certifies that <b>${E(SAVE.name || 'the trainee')}</b> has completed all ${TOTAL_LEVELS} levels and earned the rank</p><h2>KNX Master Integrator</h2><p>Signed: Ivo de Wit, examiner</p></div>` : `<div class="card">🎓 Complete level ${TOTAL_LEVELS} (the final exam) to receive your <b>Master Integrator certificate</b>.</div>`}`;
+  <div class="stats"><div class="stat"><b>${done}</b><span>levels completed of ${ALL_LEVELS}</span></div><div class="stat"><b>${totalStars()}</b><span>stars of ${ALL_LEVELS * 3}</span></div><div class="stat"><b>${Array.from({ length: 44 }, (_, i) => i).filter(i => chapDone(i) === 100).length}</b><span>chapters completed</span></div><div class="stat"><b>${Math.round(done / ALL_LEVELS * 100)} %</b><span>total progress</span></div></div>
+  <div class="card"><b>Courses</b><table class="grid" style="margin-top:6px">${COURSES.map((x, i) => row(x.name, i)).join('')}${row('Troubleshooting', 3)}</table></div>
+  <div class="stats"><div class="stat"><b>${instDone()}</b><span>installer levels (3D) of ${INST_TOTAL}</span></div><div class="stat"><b>${Object.values(SAVE.inst).reduce((a, b) => a + b, 0)}</b><span>installer stars</span></div><div class="stat"><b>${INST_CHAPTERS.filter((_, i) => instChapDone(i) === 100).length}</b><span>installer chapters done</span></div><div class="stat"><b>${Object.keys(CAT).length}</b><span>products in the catalog</span></div></div>
+  <div class="card"><b>Skills</b><table class="grid" style="margin-top:6px">${Object.entries(TYPE_NAMES).map(([k, v]) => `<tr><td>${v}</td><td style="width:60%"><div class="cbar" style="height:7px;background:#e7ebee;border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100, (types[k] || 0) / (k === 'trouble' ? 11 : 3))}%;background:var(--acc)"></i></div></td><td>${types[k] || 0}</td></tr>`).join('')}</table></div>
+  ${certs.map(([course, , title]) => `<div class="cert"><div>VOLTARA INSTALLATIONS · KNX ACADEMY</div><h2>Certificate of Mastery – ${course}</h2><p>This certifies that <b>${E(SAVE.name || 'the trainee')}</b> has completed the ${course.toLowerCase()} and earned the title</p><h2>${title}</h2><p>Signed: Ivo de Wit, examiner</p></div>`).join('')}${certs.length < 4 ? `<div class="card">🎓 Complete the final exam (level 100 of chapter 11) of a course – or the last level of Troubleshooting – to receive its <b>certificate</b>.</div>` : ''}`;
 }
 function settingsHTML() {
   return `<h1>Settings</h1><div class="card"><div class="frm" style="max-width:520px"><label>Your name</label><input type="text" value="${E(SAVE.name)}" data-chg="setName" placeholder="Shown on your certificate"><label>Unlock all levels</label><div>${SAVE.unlockAll ? `<span class="badge ok">🔓 unlocked (teacher mode)</span> <button class="btn sm" data-act="unlockOff">Lock again</button>` : `<button class="btn sm" data-act="unlockDlg">🔒 Unlock all levels…</button> <span style="font-size:12px;color:var(--tx3)">password required</span>`} <button class="btn sm" data-act="pwChangeDlg">Change password</button></div></div></div>
@@ -792,23 +858,29 @@ function startLevel(n) {
   evaluate(); render(); showIntro(lv, data);
 }
 function showIntro(lv, data) {
-  const ch = lv.chapter, who = CAST[ch.who], ik = lv.inst ? 'i' + ch.n : ch.n;
+  const ch = lv.chapter, who = CAST[ch.who], ik = lv.inst ? 'i' + ch.n : lv.trouble ? 't' + ch.n : lv.course ? `c${lv.course}.${ch.n}` : ch.n;
   const first = !SAVE.intro[ik];
-  const body = `${first ? `<div class="storybox" style="border:0;padding:0"><div class="av" style="background:${who.col}">${who.av}</div><div><b>${lv.inst ? 'Installer chapter' : 'Chapter'} ${ch.n}: ${ch.title}</b><p>${ch.intro}</p></div></div><hr>` : ''}<div class="brief"><div class="av" style="background:${who.col}">${who.av}</div><div class="bt"><div class="who">${who.name} · ${who.role}</div>${data.brief}</div></div>${lv.guided ? '<p class="warn">Guided level: step-by-step instructions are shown under every objective.</p>' : ''}<p style="color:var(--tx3);font-size:12px">${lv.inst ? 'Installer level' : 'Level'} ${lv.n} of ${lv.inst ? INST_TOTAL : TOTAL_LEVELS} · ${lv.typeName}${lv.milestone ? ' · Milestone' : ''}. Need help? Use 💡 Hint or 📖 Lesson. Hints and mistakes reduce your stars.</p>`;
+  const body = `${first ? `<div class="storybox" style="border:0;padding:0"><div class="av" style="background:${who.col}">${who.av}</div><div><b>${lv.inst ? 'Installer chapter' : lv.trouble ? 'Troubleshooting subject' : (lv.course ? COURSES[lv.course].name + ' – chapter' : 'Chapter')} ${ch.n}: ${ch.title}</b><p>${ch.intro}</p>${lv.course === 1 || lv.course === 2 ? `<p class="sub">${COURSES[lv.course].sub}</p>` : ''}</div></div><hr>` : ''}<div class="brief"><div class="av" style="background:${who.col}">${who.av}</div><div class="bt"><div class="who">${who.name} · ${who.role}</div>${data.brief}</div></div>${lv.guided ? '<p class="warn">Guided level: step-by-step instructions are shown under every objective.</p>' : ''}<p style="color:var(--tx3);font-size:12px">${lv.inst ? `Installer level ${lv.n} of ${INST_TOTAL}` : `${lv.trouble ? 'Troubleshooting' : COURSES[lv.course].name} · level ${localN(lv.n)} of ${COURSE_LEVELS}`} · ${lv.typeName}${lv.milestone ? ' · Milestone' : ''}. Need help? Use 💡 Hint or 📖 Lesson. Hints and mistakes reduce your stars.</p>`;
   SAVE.intro[ik] = true; persist();
-  modal(`Level ${lv.n} – ${lv.typeName}`, body, [{ label: '📖 Lesson', act: 'lesson', arg: ch.lesson }, { label: "Let's go!", act: 'closeModal', pri: true }]);
+  modal(`${lv.inst ? 'Level ' + lv.n : lv.title.replace(/  .*/, '')} – ${lv.typeName}`, body, [{ label: '📖 Lesson', act: 'lesson', arg: ch.lesson }, { label: "Let's go!", act: 'closeModal', pri: true }]);
 }
-function starsNow() { return Math.max(1, 3 - (A.hints > 0 ? 1 : 0) - (A.mistakes >= 3 ? 1 : 0) - (A.hints >= 4 ? 1 : 0)); }
+/* stars: Medium takes a star from 2 mistakes, Advanced from the first mistake or hint */
+function starsNow() {
+  const c = A.level && !A.level.inst ? A.level.course || 0 : 0;
+  if (c === 2) return Math.max(1, 3 - (A.mistakes >= 1 ? 1 : 0) - (A.hints >= 1 ? 1 : 0) - (A.mistakes >= 4 || A.hints >= 2 ? 1 : 0));
+  if (c === 1) return Math.max(1, 3 - (A.hints > 0 ? 1 : 0) - (A.mistakes >= 2 ? 1 : 0) - (A.hints >= 3 ? 1 : 0));
+  return Math.max(1, 3 - (A.hints > 0 ? 1 : 0) - (A.mistakes >= 3 ? 1 : 0) - (A.hints >= 4 ? 1 : 0));
+}
 function finishLevel(stars) {
   const inst = !!A.level.inst, bag = inst ? SAVE.inst : SAVE.levels;
   const n = A.level.n, prev = bag[n] || 0;
   bag[n] = Math.max(prev, stars); persist();
   if (document.pointerLockElement) document.exitPointerLock();
-  const nextN = n < (inst ? INST_TOTAL : TOTAL_LEVELS) ? n + 1 : null;
+  const nextN = inst ? (n < INST_TOTAL ? n + 1 : null) : n % COURSE_LEVELS !== 0 ? n + 1 : null;
   const chapEnd = n % 100 === 0;
   const who = CAST[A.level.chapter.who];
   const praise = U.pick(Math.random, ['Excellent work!', 'That is how a professional does it.', 'The client is happy!', 'Clean job – well done.', 'Perfect. On to the next one!']);
-  const body = `<div style="text-align:center"><div style="font-size:42px;color:#f0a800;letter-spacing:4px">${'★'.repeat(stars)}${'<span style="color:#d5dbe1">★</span>'.repeat(3 - stars)}</div><h2 style="margin:6px 0">Level ${n} complete!</h2><p>${praise}</p><p style="color:var(--tx3)">Mistakes: ${A.mistakes} · Hints: ${A.hints}</p></div><div class="brief"><div class="av" style="background:${who.col}">${who.av}</div><div class="bt"><div class="who">${who.name}</div>${chapEnd ? `You finished ${inst ? 'installer ' : ''}chapter ${A.level.chapter.n}!${inst ? '' : ` Your new rank: <b>${rank()}</b>.`}` : !inst && n === TOTAL_LEVELS ? 'You passed everything. You are a <b>KNX Master Integrator</b>! Your certificate is in your profile.' : 'Ready for the next job?'}</div></div>`;
+  const body = `<div style="text-align:center"><div style="font-size:42px;color:#f0a800;letter-spacing:4px">${'★'.repeat(stars)}${'<span style="color:#d5dbe1">★</span>'.repeat(3 - stars)}</div><h2 style="margin:6px 0">${inst ? 'Level ' + n : E(A.level.title.replace(/  .*/, ''))} complete!</h2><p>${praise}</p><p style="color:var(--tx3)">Mistakes: ${A.mistakes} · Hints: ${A.hints}</p></div><div class="brief"><div class="av" style="background:${who.col}">${who.av}</div><div class="bt"><div class="who">${who.name}</div>${!inst && n % COURSE_LEVELS === 0 ? `You finished the complete <b>${A.level.trouble ? 'Troubleshooting track' : COURSES[A.level.course].name}</b>! Your certificate is in your profile.` : chapEnd ? `You finished ${inst ? 'installer chapter' : A.level.trouble ? 'troubleshooting subject' : 'chapter'} ${A.level.chapter.n}!${inst ? '' : ` Your new rank: <b>${rank()}</b>.`}` : 'Ready for the next job?'}</div></div>`;
   modal('Mission accomplished', body, [{ label: 'Overview', act: 'goHome' }, { label: 'Replay', act: 'restartLevel' }, ...(nextN && (inst ? instUnlocked(nextN) : lvUnlocked(nextN)) ? [{ label: 'Next level ▶', act: inst ? 'startInst' : 'startLevel', arg: String(nextN), pri: true }] : [])]);
 }
 function levelComplete() { if (A.level && (A.screen === 'work' || A.screen === 'fp')) finishLevel(starsNow()); }
