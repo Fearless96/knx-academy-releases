@@ -1,18 +1,18 @@
 {
-  "version": "1.14.3",
+  "version": "1.15.0",
   "minVersion": "",
   "force": false,
-  "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.14.3.exe",
-  "sha256": "048839E5D4A194D1259F1233A47738FFC7C9BE1FA5AAEF15B69E6EDB1AC7EC5A",
-  "notes": "Theory: the right answer no longer gives itself away. All answer options are now about the same length and style - no more extra details in brackets only on the right answer. The full answer is shown after you answer. Many wrong answers were rewritten to be more convincing.",
+  "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.15.0.exe",
+  "sha256": "DB4AE7BD3DB5B44C942C9A95461BDF0510D4A90F653949A2EDE955CDD6CD17B2",
+  "notes": "New: Product Catalog tab - see all 100 products with their details (order number, channels, mounting, supply, terminals) and search them.\nNew: add your own products to the catalog. Choose a device type (push button, switch/dimming/blind/heating actuator, DALI gateway, binary input, detectors, controllers, weather sensor, meter, logic module, power supply or a load) and set name, manufacturer, order number, channels, DIN width and aux voltage. Own products work in Free Practice like the built-in ones (wiring, parameters, group objects, simulator, 3D), can be edited and deleted, travel with exported projects and are part of PC <-> phone sync.",
   "message": "",
-  "published": "2026-11-29T13:47:06.605Z",
+  "published": "2026-11-29T15:02:25.503Z",
   "android": {
-    "version": "1.14.3",
+    "version": "1.15.0",
     "minVersion": "",
     "force": false,
-    "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.14.3.apk",
-    "sha256": "83DC85304B8A5BCEC31781586E900F0BA6F5D5257AADE68E6C2519D6D83DBAE0",
-    "notes": "Theory: the right answer no longer gives itself away. All answer options are now about the same length and style - no more extra details in brackets only on the right answer. The full answer is shown after you answer. Many wrong answers were rewritten to be more convincing."
+    "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.15.0.apk",
+    "sha256": "B7051D61199F972CA0768386E9029B3DC32C13359DCD07FBD3BB6555E51ECB21",
+    "notes": "New: Product Catalog tab - see all 100 products with their details (order number, channels, mounting, supply, terminals) and search them.\nNew: add your own products to the catalog. Choose a device type (push button, switch/dimming/blind/heating actuator, DALI gateway, binary input, detectors, controllers, weather sensor, meter, logic module, power supply or a load) and set name, manufacturer, order number, channels, DIN width and aux voltage. Own products work in Free Practice like the built-in ones (wiring, parameters, group objects, simulator, 3D), can be edited and deleted, travel with exported projects and are part of PC <-> phone sync."
   }
 }
