@@ -66,7 +66,7 @@ const ACT = {
   answer: a => {
     const Q = A.quiz, q = Q.qs[Q.i], i = +a;
     if (Q.solved || Q.state[i]) return;
-    if (i === q.answer) { Q.state[i] = 'right'; Q.solved = true; Q.first[Q.i] = !Q.qWrong; Q.feedback = '✓ <b>Correct!</b> ' + q.explain; }
+    if (i === q.answer) { Q.state[i] = 'right'; Q.solved = true; Q.first[Q.i] = !Q.qWrong; Q.feedback = '✓ <b>Correct!</b> ' + (q.full ? `<i>${q.full}</i>. ` : '') + q.explain; }
     else { Q.state[i] = 'wrong'; Q.qWrong = true; Q.wrong++; A.mistakes++; Q.feedback = '✗ <b>Not correct</b> – think again and choose another answer.'; }
     render();
   },
