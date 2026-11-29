@@ -34,6 +34,8 @@ const SYNC = {
     for (const k of SYNC.LOCAL_ONLY) delete r[k];
     SAVE.levels = SYNC.best(SAVE.levels, r.levels);
     SAVE.inst = SYNC.best(SAVE.inst, r.inst);
+    SAVE.customCat = Object.assign({}, r.customCat || {}, SAVE.customCat || {});   // own catalogue products (before the projects that use them)
+    if (typeof PCAT !== 'undefined') PCAT.register();
     SAVE.theory = SYNC.best(SAVE.theory, r.theory);
     const ts = Object.assign({}, SAVE.theoryStats || {});
     for (const tp in r.theoryStats || {}) { const a = ts[tp] || { a: 0, ok: 0 }, b = r.theoryStats[tp]; ts[tp] = b.a > a.a ? { a: b.a, ok: b.ok } : a; }   // keep the longer history per topic

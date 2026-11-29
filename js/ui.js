@@ -128,13 +128,14 @@ const rank = () => RANKS[Math.min(RANKS.length - 1, Math.floor(levelsDone() / 10
 
 /* --------------------------------- Home ---------------------------------- */
 function homeHTML() {
-  const tabs = [['story', 'story', 'Story Mode'], ['theory', 'hint', 'Theory'], ['installer', 'cabinet', 'Installer Mode (3D)'], ['practice', 'practice', 'Free Practice'], ['handbook', 'book', 'KNX Handbook'], ['profile', 'profile', 'Profile & Progress'], ['settings', 'settings', 'Settings']];
+  const tabs = [['story', 'story', 'Story Mode'], ['theory', 'hint', 'Theory'], ['installer', 'cabinet', 'Installer Mode (3D)'], ['practice', 'practice', 'Free Practice'], ['catalog', 'catalog', 'Product Catalog'], ['handbook', 'book', 'KNX Handbook'], ['profile', 'profile', 'Profile & Progress'], ['settings', 'settings', 'Settings']];
   let main = '';
   if (A.homeTab === 'story') main = storyHTML();
   if (A.homeTab === 'theory') main = theoryHTML();
   if (A.homeTab === 'installer') main = installerHTML();
   if (A.homeTab === 'practice') main = practiceHTML();
   if (A.homeTab === 'handbook') main = handbookHTML();
+  if (A.homeTab === 'catalog') main = typeof productCatalogHTML === 'function' ? productCatalogHTML() : '';
   if (A.homeTab === 'profile') main = profileHTML();
   if (A.homeTab === 'settings') main = settingsHTML();
   return `<div class="home"><div class="hnav">${tabs.map(t => `<div class="hi ${A.homeTab === t[0] ? 'on' : ''}" data-act="homeTab" data-arg="${t[0]}">${ic(t[1])}${t[2]}</div>`).join('')}<div class="rank">Rank<b>${rank()}</b>${levelsDone()} / ${TOTAL_LEVELS} levels · ${totalStars()} ★</div></div><div class="hmain" data-sk="home">${main}</div></div>`;
@@ -445,9 +446,9 @@ function propsHTML() {
 const busBadge = w => !w ? '<span class="badge no">—</span>' : w.bus === 'ok' ? '<span class="badge ok">OK 29 V</span>' : w.bus === 'reverse' ? '<span class="badge warn">reverse polarity</span>' : w.bus === 'destroyed' ? '<span class="badge err">230 V – destroyed!</span>' : w.bus === 'partial' ? '<span class="badge warn">one core missing</span>' : w.bus === 'short' ? '<span class="badge err">short circuit</span>' : '<span class="badge no">no bus voltage</span>';
 function catalogHTML() {
   const q = A.catSearch.toLowerCase(), groups = {};
-  for (const [k, c] of Object.entries(CAT)) if (!q || (c.name + c.order + c.group).toLowerCase().includes(q)) (groups[c.group] = groups[c.group] || []).push([k, c]);
+  for (const [k, c] of Object.entries(CAT)) if (!c.hidden && (!q || (c.name + c.order + c.group + (c.maker || '')).toLowerCase().includes(q))) (groups[c.group] = groups[c.group] || []).push([k, c]);
   const icon = c => c.kind === 'sensor' ? 'sensor' : c.kind === 'actuator' ? 'actuator' : c.kind === 'load' ? 'load' : 'system';
-  return `<input type="text" placeholder="Search catalog…" value="${E(A.catSearch)}" data-chg="catSearch" style="width:100%;margin-bottom:6px"><div style="font-size:11.5px;color:var(--tx3)">Manufacturer: Voltara (training catalog). Select a room or line first, then click ＋ or drag a product onto the tree.</div>${Object.entries(groups).map(([g, items]) => `<div class="cat-g">${g} <span style="font-weight:400;color:var(--tx3)">(${items.length})</span></div><div class="catgrid">${items.map(([k, c]) => `<div class="cat-i" draggable="true" data-drag="cat:${k}" title="${E(c.info)}"><span class="dgh" aria-label="Drag"></span><div class="ci">${ic(icon(c))}</div><div class="cn"><div>${c.name}</div><div class="co mono">${c.order}</div></div><button class="btn sm" data-act="addDev" data-arg="${k}">＋</button></div>`).join('')}</div>`).join('')}`;
+  return `<input type="text" placeholder="Search catalog…" value="${E(A.catSearch)}" data-chg="catSearch" style="width:100%;margin-bottom:6px"><div style="font-size:11.5px;color:var(--tx3)">Manufacturer: Voltara (training catalog). Select a room or line first, then click ＋ or drag a product onto the tree.</div>${Object.entries(groups).map(([g, items]) => `<div class="cat-g">${g} <span style="font-weight:400;color:var(--tx3)">(${items.length})</span></div><div class="catgrid">${items.map(([k, c]) => `<div class="cat-i" draggable="true" data-drag="cat:${k}" title="${E(c.info)}"><span class="dgh" aria-label="Drag"></span><div class="ci">${ic(icon(c))}</div><div class="cn"><div>${c.name}</div><div class="co mono">${c.order}${c.custom ? ` · ★ ${E(c.maker)}` : ''}</div></div><button class="btn sm" data-act="addDev" data-arg="${k}">＋</button></div>`).join('')}</div>`).join('')}`;
 }
 
 /* ------------------------------ Bottom dock ------------------------------ */

@@ -56,7 +56,13 @@ const ACT = {
   openProj: a => { const pr = store.get(PROJ_KEY, {}); if (pr[a]) openSandbox(a, pr[a].data); },
   delProj: a => modal('Delete project', 'Delete this project permanently?', [{ label: 'Cancel', act: 'closeModal' }, { label: 'Delete', act: 'doDelProj', arg: a, pri: true }]),
   doDelProj: a => { const pr = store.get(PROJ_KEY, {}); delete pr[a]; store.set(PROJ_KEY, pr); A.modal = null; render(); },
-  exportProj: a => { const pr = store.get(PROJ_KEY, {}); if (pr[a]) download(pr[a].name.replace(/[^\w-]+/g, '_') + '.knxa.json', JSON.stringify(pr[a].data, null, 1)); },
+  exportProj: a => {
+    const pr = store.get(PROJ_KEY, {}); if (!pr[a]) return;
+    const data = Object.assign({}, pr[a].data), own = {};
+    for (const d of data.devices || []) if (SAVE.customCat && SAVE.customCat[d.cat]) own[d.cat] = SAVE.customCat[d.cat];   // own products travel with the project
+    if (Object.keys(own).length) data.customCat = own;
+    download(pr[a].name.replace(/[^\w-]+/g, '_') + '.knxa.json', JSON.stringify(data, null, 1));
+  },
   exportCur: () => download(A.p.name.replace(/[^\w-]+/g, '_') + '.knxa.json', JSON.stringify(A.p, null, 1)),
   saveProj: () => { if (A.sandboxId) { saveSandbox(); toast('Project saved.', 'ok'); } },
   exportSave: () => download('knx-academy-progress.json', JSON.stringify(SYNC.pack())),   // sync file: progress + free-practice projects
@@ -444,7 +450,7 @@ const CHG = {
     el.value = '';
     modal('✓ Progress combined', `<p>The progress from the file (${E(res.from)}) was added to this device:</p>${SYNC.report(res)}`, [{ label: 'OK', act: 'closeModal', pri: true }]);
   }),
-  importProj: el => readFile(el, d => { if (d && d.devices && d.spaces) { d.rt = {}; openSandbox(U.uid('pr'), d); toast('Project imported.', 'ok'); } else toast('This is not a KNX Academy project file.', 'err'); }),
+  importProj: el => readFile(el, d => { if (d && d.devices && d.spaces) { if (d.customCat) { SAVE.customCat = Object.assign({}, d.customCat, SAVE.customCat || {}); delete d.customCat; persist(); PCAT.register(); } if (d.devices.some(x => !CAT[x.cat])) return toast('This project uses products that are not in this catalog.', 'err'); d.rt = {}; openSandbox(U.uid('pr'), d); toast('Project imported.', 'ok'); } else toast('This is not a KNX Academy project file.', 'err'); }),
   catSearch: el => { const idx = [...document.querySelectorAll('[data-chg="catSearch"]')].indexOf(el); A.catSearch = el.value; render(); const n = document.querySelectorAll('[data-chg="catSearch"]')[Math.max(0, idx)]; if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } },
   flag: el => { const [id, key, f] = split(el.dataset.arg), d = P.dev(A.p, id); const cur = Object.assign({}, flagsOf(d, key)); cur[f] = el.checked; d.flags[key] = cur; commit(); },
   param: el => {
@@ -523,8 +529,9 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopImmediatePropagation(); ACT.delWire(A.selWire); }   // not also the selected device
   else if (e.key === 'Escape') { A.selWire = null; drawWires(); refreshTerms(); }
 });
-document.addEventListener('change', e => { const el = e.target.closest('[data-chg]'); if (el && el.dataset.chg !== 'catSearch' && CHG[el.dataset.chg]) CHG[el.dataset.chg](el); });
+document.addEventListener('change', e => { const el = e.target.closest('[data-chg]'); if (el && el.dataset.chg !== 'catSearch' && el.dataset.chg !== 'pcSearch' && CHG[el.dataset.chg]) CHG[el.dataset.chg](el); });
 document.addEventListener('input', e => { const el = e.target.closest('[data-chg="catSearch"]'); if (el) CHG.catSearch(el); });
+document.addEventListener('input', e => { const el = e.target.closest('[data-chg="pcSearch"]'); if (el && CHG.pcSearch) CHG.pcSearch(el); });
 document.addEventListener('input', e => { if (e.target.closest('.dlg [data-sp]')) ACT.spPreview(); });
 document.addEventListener('keydown', e => {
   const el = e.target.closest && e.target.closest('[data-spl-name]');
