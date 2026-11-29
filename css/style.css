@@ -119,6 +119,7 @@ input[type=text]:focus,select:focus,input[type=number]:focus{outline:2px solid #
 .obj .ck{width:17px;height:17px;border-radius:50%;border:2px solid #b9c2ca;flex:none;margin-top:1px;display:grid;place-items:center;font-size:10px;color:#fff}
 .obj.done .ck{background:var(--ok);border-color:var(--ok)}
 .obj.done .ot{color:var(--tx2)}
+.mission.strike .obj.done .ot{text-decoration:line-through;text-decoration-thickness:1.5px}
 .obj .how{font-size:11.5px;color:var(--info);background:#eef5fc;border-radius:4px;padding:4px 6px;margin-top:3px}
 .obj .q{margin-left:auto;cursor:pointer;color:var(--tx3);font-weight:700;padding:0 4px}
 .mfoot{display:flex;gap:6px;padding:7px 10px;border-top:1px solid var(--line2);flex-wrap:wrap}
