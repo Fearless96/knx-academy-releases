@@ -1,16 +1,16 @@
 # KNX Academy – downloads
 
-Latest version: **1.14.2**
+Latest version: **1.14.3**
 
 | | Download | |
 |---|---|---|
-| **Android** (5.0 or newer) | [KNX-Academy-1.14.2.apk](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.14.2.apk) | always the newest: [KNX-Academy-latest.apk](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-latest.apk) |
-| **Windows** | [KNX-Academy-Setup-1.14.2.exe](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.14.2.exe) | always the newest: [KNX-Academy-Setup-latest.exe](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-latest.exe) |
-| **Web app** (phones, iPhone, browsers) | [open in the browser](https://Fearless96.github.io/knx-academy-releases/) | [ZIP for your own web server](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Web-1.14.2.zip) |
+| **Android** (5.0 or newer) | [KNX-Academy-1.14.3.apk](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.14.3.apk) | always the newest: [KNX-Academy-latest.apk](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-latest.apk) |
+| **Windows** | [KNX-Academy-Setup-1.14.3.exe](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.14.3.exe) | always the newest: [KNX-Academy-Setup-latest.exe](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-latest.exe) |
+| **Web app** (phones, iPhone, browsers) | [open in the browser](https://Fearless96.github.io/knx-academy-releases/) | [ZIP for your own web server](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Web-1.14.3.zip) |
 
-## What is new in 1.14.2
+## What is new in 1.14.3
 
-New: every question of the theory tests is now in the KNX Handbook. Each chapter ends with "Questions about this chapter" - the question, the right answer and the explanation (questions with changing numbers as a worked example). All 341 questions, in the handbook tab and in the handbook inside the levels.
+Theory: the right answer no longer gives itself away. All answer options are now about the same length and style - no more extra details in brackets only on the right answer. The full answer is shown after you answer. Many wrong answers were rewritten to be more convincing.
 
 ## Install
 
@@ -22,7 +22,7 @@ New: every question of the theory tests is now in the KNX Handbook. Each chapter
 
 ## Checksums (SHA-256)
 
-* KNX-Academy-1.14.2.apk: `badf3381e8240978b8f20efdc92b7d83a8ce7ac255132c1ab46cad2ece49ae2b`
-* KNX-Academy-Setup-1.14.2.exe: `fe08d6f169c360c38a3ab7f46a62078397040fb71c4db8e8682c07905fb9f694`
+* KNX-Academy-1.14.3.apk: `83dc85304b8a5bcec31781586e900f0ba6f5d5257aade68e6c2519d6d83dbae0`
+* KNX-Academy-Setup-1.14.3.exe: `048839e5d4a194d1259f1233a47738ffc7c9be1fa5aaef15b69e6edb1ac7ec5a`
 
 `update.json` in this repository tells the installed apps which version is current.

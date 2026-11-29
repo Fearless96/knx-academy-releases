@@ -1,18 +1,18 @@
 {
-  "version": "1.14.2",
+  "version": "1.14.3",
   "minVersion": "",
   "force": false,
-  "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.14.2.exe",
-  "sha256": "FE08D6F169C360C38A3AB7F46A62078397040FB71C4DB8E8682C07905FB9F694",
-  "notes": "New: every question of the theory tests is now in the KNX Handbook. Each chapter ends with \"Questions about this chapter\" - the question, the right answer and the explanation (questions with changing numbers as a worked example). All 341 questions, in the handbook tab and in the handbook inside the levels.",
+  "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.14.3.exe",
+  "sha256": "048839E5D4A194D1259F1233A47738FFC7C9BE1FA5AAEF15B69E6EDB1AC7EC5A",
+  "notes": "Theory: the right answer no longer gives itself away. All answer options are now about the same length and style - no more extra details in brackets only on the right answer. The full answer is shown after you answer. Many wrong answers were rewritten to be more convincing.",
   "message": "",
-  "published": "2026-11-29T11:41:48.350Z",
+  "published": "2026-11-29T13:47:06.605Z",
   "android": {
-    "version": "1.14.2",
+    "version": "1.14.3",
     "minVersion": "",
     "force": false,
-    "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.14.2.apk",
-    "sha256": "BADF3381E8240978B8F20EFDC92B7D83A8CE7AC255132C1AB46CAD2ECE49AE2B",
-    "notes": "New: every question of the theory tests is now in the KNX Handbook. Each chapter ends with \"Questions about this chapter\" - the question, the right answer and the explanation (questions with changing numbers as a worked example). All 341 questions, in the handbook tab and in the handbook inside the levels."
+    "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.14.3.apk",
+    "sha256": "83DC85304B8A5BCEC31781586E900F0BA6F5D5257AADE68E6C2519D6D83DBAE0",
+    "notes": "Theory: the right answer no longer gives itself away. All answer options are now about the same length and style - no more extra details in brackets only on the right answer. The full answer is shown after you answer. Many wrong answers were rewritten to be more convincing."
   }
 }
