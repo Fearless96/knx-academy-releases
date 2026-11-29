@@ -93,13 +93,17 @@ function toast(text, kind = 'info', ms = 3800) {
 }
 function msg(text, kind = '') { A.msgs.unshift({ t: new Date().toLocaleTimeString(), text, kind }); A.msgs.length = Math.min(A.msgs.length, 300); }
 function err(text) { A.mistakes++; msg(text, 'err'); toast(text, 'err', 6000); }
-function modal(title, body, buttons = [{ label: 'OK', act: 'closeModal', pri: true }], opts = {}) { A.modal = { title, body, buttons, wide: opts.wide, locked: !!opts.locked }; render(); setTimeout(() => { const f = document.querySelector('.dlg [autofocus]'); if (f) f.focus(); }, 30); }
+function modal(title, body, buttons = [{ label: 'OK', act: 'closeModal', pri: true }], opts = {}) { A.modal = { title, body, buttons, wide: opts.wide, locked: !!opts.locked }; render(); setTimeout(() => { const f = document.querySelector('.dlg [autofocus]'), a = document.activeElement; if (f && !(a && a !== f && a.closest && a.closest('.dlg') && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))) f.focus(); }, 30); }   // never steal focus from a field the user already went to
 const val = id => { const e = document.getElementById(id); return e ? e.value : ''; };
 
 /* ------------------------------ Rendering -------------------------------- */
 function render() {
   const keep = {};
   document.querySelectorAll('[data-sk]').forEach(e => keep[e.dataset.sk] = [e.scrollTop, e.scrollLeft]);
+  /* a redraw while the same dialog stays open keeps what was typed in it */
+  const dlgVals = {};
+  if (A.modal && render._modal === A.modal) document.querySelectorAll('.dlg [id]').forEach(e => { if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName) && e.type !== 'file') dlgVals[e.id] = [e.value, e.checked]; });
+  const focusId = document.activeElement && document.activeElement.closest && document.activeElement.closest('.dlg') ? document.activeElement.id : '';
   let html = '', over = '';
   if (A.screen !== 'fp' && typeof FP !== 'undefined' && FP.active) FP.stop();
   if (A.screen === 'home') html = shell(homeHTML(), true);
@@ -109,6 +113,10 @@ function render() {
   if (A.waitProg) { const d = P.dev(A.p, A.waitProg); over += `<div class="waitbar"><div class="led on"></div><div><b>Waiting for programming button…</b><br>Press the programming button on <b>${E(d && d.name)}</b> (in the Cabinet, Simulator or Properties panel).</div><button class="btn" data-act="cancelWait">Cancel</button></div>`; }
   if (A.screen === 'fp') FP.render(); else document.getElementById('app').innerHTML = html;
   document.getElementById('overlayHost').innerHTML = over;
+  for (const id in dlgVals) { const e = document.getElementById(id); if (e && e.closest('.dlg')) { e.value = dlgVals[id][0]; if (e.type === 'checkbox' || e.type === 'radio') e.checked = dlgVals[id][1]; } }
+  if (focusId && Object.keys(dlgVals).length) { const f = document.getElementById(focusId); if (f) f.focus(); }
+  if (Object.keys(dlgVals).length && document.getElementById('spPrev') && typeof ACT !== 'undefined' && ACT.spPreview) ACT.spPreview();   // previews follow the kept values
+  render._modal = A.modal;
   document.querySelectorAll('[data-sk]').forEach(e => { const k = keep[e.dataset.sk]; if (k) { e.scrollTop = k[0]; e.scrollLeft = k[1]; } });
   if (A.screen === 'work' && A.view === 'cabinet') requestAnimationFrame(drawWires);
 }
