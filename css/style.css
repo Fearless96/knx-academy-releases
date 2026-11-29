@@ -571,3 +571,9 @@ body{padding:0px 0px 0 0px;padding:env(safe-area-inset-top) env(safe-area-inset-
 /* touch screens: a drag handle – dragging from it starts at once and never scrolls the list */
 .is-touch .cat-i .dgh{display:block;flex:none;width:22px;align-self:stretch;margin:-5px 0 -5px -6px;border-radius:5px 0 0 5px;touch-action:none;cursor:grab;
   background:linear-gradient(var(--tx3),var(--tx3)) 6px 40%/10px 2px no-repeat,linear-gradient(var(--tx3),var(--tx3)) 6px 50%/10px 2px no-repeat,linear-gradient(var(--tx3),var(--tx3)) 6px 60%/10px 2px no-repeat,var(--panel2)}
+.lq{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
+.lq summary{cursor:pointer;font-weight:600;color:var(--info);padding:4px 0}
+.lq ol{padding-left:22px;margin:8px 0}
+.lq li{margin:0 0 10px;line-height:1.45}
+.lq .lqa{color:var(--ok);font-weight:600}
+.lq .lqe{color:var(--tx2);font-size:.95em}

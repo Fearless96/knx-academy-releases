@@ -255,5 +255,14 @@ const QUIZ = (() => {
     const choices = U.shuffle(r, [x.right, ...wrong]);
     return { q: x.q, choices, answer: choices.indexOf(x.right), explain: x.explain, lesson: x.lesson, key: tp + ':' + idx };
   }
-  return { question, recent, topics: Object.keys(T), count: tp => tp ? (T[tp] || []).length : Object.values(T).reduce((a, g) => a + g.length, 0) };
+  /* every question of the bank once, with a fixed example (for the handbook); varying = the numbers change in tests */
+  function templates() {
+    const out = [];
+    for (const tp in T) T[tp].forEach((g, idx) => {
+      const a = g(U.rng(1000 + idx)), b = g(U.rng(777777 + idx * 31));
+      out.push({ key: tp + ':' + idx, topic: tp, lesson: a.lesson || 'intro', q: a.q, right: a.right, explain: a.explain, varying: a.q !== b.q || a.right !== b.right });
+    });
+    return out;
+  }
+  return { question, recent, templates, topics: Object.keys(T), count: tp => tp ? (T[tp] || []).length : Object.values(T).reduce((a, g) => a + g.length, 0) };
 })();

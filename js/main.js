@@ -8,7 +8,7 @@ const selOf = () => A.psel || A.sel || {};
 function lessonModal(id) {
   const i = Math.max(0, LESSONS.findIndex(l => l.id === id));
   const l = LESSONS[i];
-  modal('KNX Handbook', `<div style="display:grid;grid-template-columns:200px 1fr;gap:14px"><div class="llist">${LESSONS.map((x, j) => `<div class="li ${j === i ? 'on' : ''}" data-act="lesson" data-arg="${x.id}" style="font-size:12px">${x.title}</div>`).join('')}</div><div class="lesson"><h2>${l.title}</h2>${l.body}</div></div>`, [{ label: 'Close', act: 'closeModal', pri: true }], { wide: true });
+  modal('KNX Handbook', `<div style="display:grid;grid-template-columns:200px 1fr;gap:14px"><div class="llist">${LESSONS.map((x, j) => `<div class="li ${j === i ? 'on' : ''}" data-act="lesson" data-arg="${x.id}" style="font-size:12px">${x.title}</div>`).join('')}</div><div class="lesson"><h2>${l.title}</h2>${l.body}${lessonQuestionsHTML(l.id)}</div></div>`, [{ label: 'Close', act: 'closeModal', pri: true }], { wide: true });
 }
 const dptOptions = (sel, allowNone = true) => `${allowNone ? '<option value="">— not defined —</option>' : ''}${Object.keys(DPT).filter(k => DPT[k].main).map(k => `<option value="${k}" ${sel === k ? 'selected' : ''}>${DPT.label(k)} (${DPT[k].len})</option>`).join('')}`;
 

@@ -175,9 +175,18 @@ function practiceHTML() {
   <div class="card" style="display:flex;gap:10px;align-items:center"><button class="btn pri" data-act="newProj">＋ New project</button><button class="btn" data-act="demoProj">Open demo project (fully working house)</button><span style="font-size:12px;color:var(--tx3)">Every project can also be installed in first person: <b>🧱 3D</b> or <b>3D Installer</b> in the ETS menu.</span><label class="btn">Import project (.knxa.json)<input type="file" accept=".json" style="display:none" data-chg="importProj"></label></div>
   <div class="card" style="padding:0">${rows ? `<table class="grid"><tr><th>Name</th><th>Last modified</th><th>Devices</th><th>Group addresses</th><th></th></tr>${rows}</table>` : '<div class="empty">No projects yet. Create a new one!</div>'}</div>`;
 }
+/* the questions of the theory bank that belong to a handbook chapter (all of them are shown somewhere) */
+let QTPL = null;
+function lessonQuestionsHTML(id) {
+  QTPL = QTPL || QUIZ.templates();
+  const ids = new Set(LESSONS.map(l => l.id));
+  const qs = QTPL.filter(x => (ids.has(x.lesson) ? x.lesson : 'intro') === id);
+  if (!qs.length) return '';
+  return `<details class="lq"><summary>📝 Questions about this chapter (${qs.length}) – as asked in the theory tests</summary><ol>${qs.map(x => `<li data-qk="${x.key}"><div class="lqq">${x.q}${x.varying ? ' <span class="sub">(example – the numbers change in the tests)</span>' : ''}</div><div class="lqa">✓ ${x.right}</div><div class="lqe">${x.explain}</div></li>`).join('')}</ol></details>`;
+}
 function handbookHTML() {
   const l = LESSONS[A.lessonSel];
-  return `<h1>KNX Handbook</h1><p class="lead">All theory you need for the levels and for the real world.</p><div style="display:grid;grid-template-columns:260px 1fr;gap:16px"><div class="card llist" style="padding:6px">${LESSONS.map((x, i) => `<div class="li ${i === A.lessonSel ? 'on' : ''}" data-act="lessonSel" data-arg="${i}">${x.title}</div>`).join('')}</div><div class="card lesson"><h2>${l.title}</h2>${l.body}</div></div>`;
+  return `<h1>KNX Handbook</h1><p class="lead">All theory you need for the levels and for the real world.</p><div style="display:grid;grid-template-columns:260px 1fr;gap:16px"><div class="card llist" style="padding:6px">${LESSONS.map((x, i) => `<div class="li ${i === A.lessonSel ? 'on' : ''}" data-act="lessonSel" data-arg="${i}">${x.title}</div>`).join('')}</div><div class="card lesson"><h2>${l.title}</h2>${l.body}${lessonQuestionsHTML(l.id)}</div></div>`;
 }
 function profileHTML() {
   const done = levelsDone(), types = {};
