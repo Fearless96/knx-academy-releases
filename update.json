@@ -1,18 +1,18 @@
 {
-  "version": "1.16.0",
+  "version": "1.16.1",
   "minVersion": "",
   "force": false,
-  "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.16.0.exe",
-  "sha256": "CD5FC218B6BA134DDED2C98FC3B4C1EEE68852D1B81259BC4D989584A7C79465",
-  "notes": "New: three courses in Story Mode. What you played so far is the Starter course; the new Medium and Advanced courses have the same 11 chapters and the same number of levels (1100) and theory questions, but are harder: bigger projects with more functions, the harder variant of every task, no guided levels, theory from earlier (Medium) or all (Advanced) chapters and stricter stars.\nNew: Troubleshooting tab - 1100 service calls in the same 11 subjects as the chapters (wiring, building structure, addresses, group addresses, links, downloads, parameters, mixed faults, Group Monitor, lines and couplers, everything). Every subject gets harder from level 1 to 100.\nNew: nothing is lost when the window closes suddenly (crash, power loss, app swiped away). The level, quiz or project you were working on is saved continuously and the next start offers \"Continue where you left off\". A second copy of your progress survives even when the app is killed.\nYour existing progress is kept - it counts for the Starter course.",
+  "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.16.1.exe",
+  "sha256": "9667124F33391261A1272A55A80A47FFB495A0148BCDDAA64C11FDF7669E7C4C",
+  "notes": "New: in the Starter course, the tasks of an assignment you have already finished are crossed out in the mission list, so you see at a glance what is left. (Medium, Advanced and Troubleshooting keep the plain tick.)\nAlso includes 1.16.0: Medium and Advanced courses, the Troubleshooting tab with 1100 service calls, and \"Continue where you left off\" after a sudden close.",
   "message": "",
-  "published": "2026-11-29T17:25:59.209Z",
+  "published": "2026-11-29T22:16:31.562Z",
   "android": {
-    "version": "1.16.0",
+    "version": "1.16.1",
     "minVersion": "",
     "force": false,
-    "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.16.0.apk",
-    "sha256": "AE01B191BD0D2CA84057616905D0F7270E9200DF5263E9678D3F586B81ADCB14",
-    "notes": "New: three courses in Story Mode. What you played so far is the Starter course; the new Medium and Advanced courses have the same 11 chapters and the same number of levels (1100) and theory questions, but are harder: bigger projects with more functions, the harder variant of every task, no guided levels, theory from earlier (Medium) or all (Advanced) chapters and stricter stars.\nNew: Troubleshooting tab - 1100 service calls in the same 11 subjects as the chapters (wiring, building structure, addresses, group addresses, links, downloads, parameters, mixed faults, Group Monitor, lines and couplers, everything). Every subject gets harder from level 1 to 100.\nNew: nothing is lost when the window closes suddenly (crash, power loss, app swiped away). The level, quiz or project you were working on is saved continuously and the next start offers \"Continue where you left off\". A second copy of your progress survives even when the app is killed.\nYour existing progress is kept - it counts for the Starter course."
+    "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.16.1.apk",
+    "sha256": "2EBD90A7A3942FED0F9F47502FF798D8F9B5D72ACD263EE76FB66D51C058FFFF",
+    "notes": "New: in the Starter course, the tasks of an assignment you have already finished are crossed out in the mission list, so you see at a glance what is left. (Medium, Advanced and Troubleshooting keep the plain tick.)\nAlso includes 1.16.0: Medium and Advanced courses, the Troubleshooting tab with 1100 service calls, and \"Continue where you left off\" after a sudden close."
   }
 }
