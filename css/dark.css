@@ -103,6 +103,11 @@ html.dark .tcard:hover{background:#15222b}
 html.dark .tbar{background:#272c30}
 html.dark .course{background:#1c1c1c}
 html.dark .course.on{background:#222d1a}
+html.dark .wochip{background:#1c1c1c}
+html.dark .wocard{border-left:4px solid #42698d;background:#1c1c1c}
+html.dark .wocard.done{background:#222d1a}
+html.dark .wocard .wost{color:#e4b443}
+html.dark .wosheet{background:#302b0e}
 html.dark [style*="background:#e7ebee"]{background:#272c30!important}
 html.dark [style*="background:#eef6fd"]{background:#142432!important}
 html.dark [style*="background:#f2f9ee"]{background:#222e1b!important}

@@ -642,6 +642,7 @@ function withLevelIds(n, f) { const uid = U.uid; let i = 0; U.uid = (pfx = 'id')
 /* ------------------------------- Level index ----------------------------- */
 const quizAt = (k, every) => k % every === every - 1 && k % 10 !== 9;
 function levelType(n) {
+  if (n > ALL_LEVELS) return getWorkOrder(n).type;
   if (courseOf(n) === 3) return 'trouble';
   n = localN(n);
   const c = Math.floor((n - 1) / 100), k = (n - 1) % 100;
@@ -664,6 +665,7 @@ const TYPE_NAMES = { wire: 'Wiring', bld: 'Building structure', ia: 'Addressing'
 const TOTAL_LEVELS = 1100;
 
 function getLevel(n) {
+  if (n > ALL_LEVELS) return getWorkOrder(n);
   const course = courseOf(n);
   if (course === 3) return getTroubleLevel(n);
   const ln = localN(n), c = Math.floor((ln - 1) / 100), k = (ln - 1) % 100, ch = CHAPTERS[c];

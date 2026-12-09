@@ -33,8 +33,11 @@ const ACT = {
   handbook: () => lessonModal(A.level ? A.level.chapter.lesson : 'intro'),
   startInst: a => { const n = +a; if (!instUnlocked(n)) return toast('This level is still locked.', 'warn'); A.instChap = Math.floor((n - 1) / 100); startInstLevel(n); },
   instChap: a => { A.instChap = +a; render(); },
-  startLevel: a => { const n = +a; if (!lvUnlocked(n)) return toast('This level is still locked.', 'warn'); const c = Math.floor((n - 1) / 100); if (c >= 33) A.tChap = c; else A.chapSel = c; startLevel(n); },
-  goHome: () => { A.modal = null; A.waitProg = null; if (A.level && A.level.inst) { A.instChap = Math.floor((A.level.n - 1) / 100); A.homeTab = 'installer'; } else if (A.level) { const c = Math.floor((A.level.n - 1) / 100); if (c >= 33) { A.tChap = c; A.homeTab = 'trouble'; } else A.chapSel = c; } A.screen = 'home'; A.level = null; A.lvData = null; A.quiz = null; render(); },
+  startLevel: a => { const n = +a; if (!lvUnlocked(n)) return toast('This level is still locked.', 'warn'); const c = Math.floor((n - 1) / 100); if (n > ALL_LEVELS) A.woDiff = woInfo(n).diff; else if (c >= 33) A.tChap = c; else A.chapSel = c; startLevel(n); },
+  kpOpen: a => KNXPROJ.finish(a),
+  woDiff: a => { A.woDiff = +a; render(); },
+  woAsp: a => { A.woAsp = a; render(); },
+  goHome: () => { A.modal = null; A.waitProg = null; if (A.level && A.level.inst) { A.instChap = Math.floor((A.level.n - 1) / 100); A.homeTab = 'installer'; } else if (A.level && A.level.wo) { A.woDiff = A.level.course; A.homeTab = 'orders'; } else if (A.level) { const c = Math.floor((A.level.n - 1) / 100); if (c >= 33) { A.tChap = c; A.homeTab = 'trouble'; } else A.chapSel = c; } A.screen = 'home'; A.level = null; A.lvData = null; A.quiz = null; render(); },
   quitLevel: () => ACT.goHome(),
   restartLevel: () => { if (A.level) (A.level.inst ? startInstLevel : startLevel)(A.level.n); },
   newProj: () => modal('New project', `<div class="frm"><label>Project name</label><input type="text" id="npName" value="My KNX house" autofocus><label>Automatic addresses</label><label><input type="checkbox" id="npAuto" checked> Assign individual addresses automatically</label></div><p style="color:var(--tx3);font-size:12px">The project starts with one building, a ground floor, Area 1 with main line 1.0 and line 1.1.</p>`, [{ label: 'Cancel', act: 'closeModal' }, { label: 'Create', act: 'doNewProj', pri: true }]),
@@ -453,6 +456,7 @@ const CHG = {
     el.value = '';
     modal('✓ Progress combined', `<p>The progress from the file (${E(res.from)}) was added to this device:</p>${SYNC.report(res)}`, [{ label: 'OK', act: 'closeModal', pri: true }]);
   }),
+  importKnxproj: el => { const f = el.files[0]; if (!f) return; const fr = new FileReader(); fr.onload = () => KNXPROJ.open(fr.result, f.name); fr.onerror = () => toast('Could not read the file.', 'err'); fr.readAsArrayBuffer(f); el.value = ''; },
   importProj: el => readFile(el, d => { if (d && d.devices && d.spaces) { if (d.customCat) { SAVE.customCat = Object.assign({}, d.customCat, SAVE.customCat || {}); delete d.customCat; persist(); PCAT.register(); } if (d.devices.some(x => !CAT[x.cat])) return toast('This project uses products that are not in this catalog.', 'err'); d.rt = {}; openSandbox(U.uid('pr'), d); toast('Project imported.', 'ok'); } else toast('This is not a KNX Academy project file.', 'err'); }),
   catSearch: el => { const idx = [...document.querySelectorAll('[data-chg="catSearch"]')].indexOf(el); A.catSearch = el.value; render(); const n = document.querySelectorAll('[data-chg="catSearch"]')[Math.max(0, idx)]; if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } },
   flag: el => { const [id, key, f] = split(el.dataset.arg), d = P.dev(A.p, id); const cur = Object.assign({}, flagsOf(d, key)); cur[f] = el.checked; d.flags[key] = cur; commit(); },
@@ -613,8 +617,10 @@ setInterval(() => {
 }, 200);
 
 /* -------------------------------- Startup -------------------------------- */
+I18N.start();
 render();
-if (!SAVE.name) setTimeout(() => modal('Welcome to KNX Academy', `<div class="brief"><div class="av" style="background:${CAST.tim.col}">${CAST.tim.av}</div><div class="bt"><div class="who">${CAST.tim.name} · ${CAST.tim.role}</div>Welcome to Voltara Installations! Here you learn to plan, wire, address, program and troubleshoot KNX installations – exactly like in the real engineering tool. What is your name?</div></div><div class="frm"><label>Your name</label><input type="text" id="wName" autofocus placeholder="Name for your certificate"></div>`, [{ label: 'Start my training', act: 'doWelcome', pri: true }]), 100);
+if (!SAVE.name) setTimeout(() => modal('Welcome to KNX Academy', `<div class="brief"><div class="av" style="background:${CAST.tim.col}">${CAST.tim.av}</div><div class="bt"><div class="who">${CAST.tim.name} · ${CAST.tim.role}</div>Welcome to Voltara Installations! Here you learn to plan, wire, address, program and troubleshoot KNX installations – exactly like in the real engineering tool. What is your name?</div></div><div class="frm"><label>Your name</label><input type="text" id="wName" autofocus placeholder="Name for your certificate"><label>Language</label>${langPicker()}</div>`, [{ label: 'Start my training', act: 'doWelcome', pri: true }]), 100);
+ACT.setLang = a => I18N.set(a);
 ACT.doWelcome = () => { SAVE.name = val('wName').trim() || 'Trainee'; persist(); A.modal = null; render(); };
 /* automatic update check (also catches remotely forced updates) */
 setTimeout(() => { if (UPD.configured()) UPD.check(false); }, 1500);
