@@ -121,6 +121,8 @@ function migrateSave(S) {
   }
   // v3: "Unlock all levels" now needs the teacher password – earlier unlocks are reset
   if ((S.v || 1) < 3) { S.unlockAll = false; S.v = 3; }
+  // v4: 1000 work orders per difficulty instead of 250 – Medium and Advanced work orders got new numbers
+  if ((S.v || 1) < 4) { woMigrate(S.levels || {}); S.v = 4; }
   S.recentQ = S.recentQ || [];
   S.inst = S.inst || {};
   return S;

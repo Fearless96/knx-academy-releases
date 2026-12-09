@@ -46,7 +46,7 @@ const I18N = (() => {
     const cand = (d.pats.get(s.slice(0, 4).toLowerCase()) || []).concat(d.any);
     for (const p of cand) {
       const m = p.re.exec(s); if (!m) continue;
-      const vals = []; p.order.forEach((ix, i) => { const x = m[i + 1]; vals[ix] = p.keep[i] || /^["“„«'].*["”“»']$/.test(x) ? x : (tr(x) || x); });   // names in quotes stay exactly as they are
+      const vals = []; p.order.forEach((ix, i) => { const x = m[i + 1]; vals[ix] = p.keep[i] || /^["“„«'][^"“”„«»]*["”“»']$/.test(x) ? x : (tr(x) || x); });   // names in quotes stay exactly as they are
       return fill(p.v, vals);
     }
     return null;
@@ -61,7 +61,8 @@ const I18N = (() => {
       out = look(d, s);
       if (out == null) {   // keep icons in front and punctuation at the end: "▶ Continue", "Rank:", "walk ·"
         const x = /^([^A-Za-zÀ-ž0-9"'(„“«{]*)(.*?)([\s:·.…!?,;)–-]*)$/s.exec(s);
-        if (x && (x[1] || x[3]) && x[2]) { const t = look(d, x[2]); if (t != null) out = x[1] + t + x[3]; }
+        if (x && x[1] && x[2] + x[3]) { const t = look(d, x[2] + x[3]); if (t != null) out = x[1] + t; }
+        if (out == null && x && (x[1] || x[3]) && x[2]) { const t = look(d, x[2]); if (t != null) out = x[1] + t + x[3]; }
       }
     }
     const res = out == null ? null : m[1] + out + m[3];

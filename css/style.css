@@ -628,4 +628,4 @@ body{padding:0px 0px 0 0px;padding:env(safe-area-inset-top) env(safe-area-inset-
 .wosign b{font-family:'Segoe Script','Brush Script MT',cursive;font-weight:400;color:var(--info)}
 .mission.wo .obj{margin-left:0}
 .langs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.langs .btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.langs .btn.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc);font-weight:600}

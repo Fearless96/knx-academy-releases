@@ -33,11 +33,12 @@ const ACT = {
   handbook: () => lessonModal(A.level ? A.level.chapter.lesson : 'intro'),
   startInst: a => { const n = +a; if (!instUnlocked(n)) return toast('This level is still locked.', 'warn'); A.instChap = Math.floor((n - 1) / 100); startInstLevel(n); },
   instChap: a => { A.instChap = +a; render(); },
-  startLevel: a => { const n = +a; if (!lvUnlocked(n)) return toast('This level is still locked.', 'warn'); const c = Math.floor((n - 1) / 100); if (n > ALL_LEVELS) A.woDiff = woInfo(n).diff; else if (c >= 33) A.tChap = c; else A.chapSel = c; startLevel(n); },
+  startLevel: a => { const n = +a; if (!lvUnlocked(n)) return toast('This level is still locked.', 'warn'); const c = Math.floor((n - 1) / 100); if (n > ALL_LEVELS) { A.woDiff = woInfo(n).diff; A.woPage = Math.floor(woInfo(n).batch / WO_PAGE); } else if (c >= 33) A.tChap = c; else A.chapSel = c; startLevel(n); },
   kpOpen: a => KNXPROJ.finish(a),
-  woDiff: a => { A.woDiff = +a; render(); },
+  woDiff: a => { A.woDiff = +a; A.woPage = null; render(); },
+  woPage: a => { A.woPage = +a; render(); },
   woAsp: a => { A.woAsp = a; render(); },
-  goHome: () => { A.modal = null; A.waitProg = null; if (A.level && A.level.inst) { A.instChap = Math.floor((A.level.n - 1) / 100); A.homeTab = 'installer'; } else if (A.level && A.level.wo) { A.woDiff = A.level.course; A.homeTab = 'orders'; } else if (A.level) { const c = Math.floor((A.level.n - 1) / 100); if (c >= 33) { A.tChap = c; A.homeTab = 'trouble'; } else A.chapSel = c; } A.screen = 'home'; A.level = null; A.lvData = null; A.quiz = null; render(); },
+  goHome: () => { A.modal = null; A.waitProg = null; if (A.level && A.level.inst) { A.instChap = Math.floor((A.level.n - 1) / 100); A.homeTab = 'installer'; } else if (A.level && A.level.wo) { A.woDiff = A.level.course; A.woPage = Math.floor(woInfo(A.level.n).batch / WO_PAGE); A.homeTab = 'orders'; } else if (A.level) { const c = Math.floor((A.level.n - 1) / 100); if (c >= 33) { A.tChap = c; A.homeTab = 'trouble'; } else A.chapSel = c; } A.screen = 'home'; A.level = null; A.lvData = null; A.quiz = null; render(); },
   quitLevel: () => ACT.goHome(),
   restartLevel: () => { if (A.level) (A.level.inst ? startInstLevel : startLevel)(A.level.n); },
   newProj: () => modal('New project', `<div class="frm"><label>Project name</label><input type="text" id="npName" value="My KNX house" autofocus><label>Automatic addresses</label><label><input type="checkbox" id="npAuto" checked> Assign individual addresses automatically</label></div><p style="color:var(--tx3);font-size:12px">The project starts with one building, a ground floor, Area 1 with main line 1.0 and line 1.1.</p>`, [{ label: 'Cancel', act: 'closeModal' }, { label: 'Create', act: 'doNewProj', pri: true }]),
@@ -73,7 +74,7 @@ const ACT = {
   saveProj: () => { if (A.sandboxId) { saveSandbox(); toast('Project saved.', 'ok'); } },
   exportSave: () => download('knx-academy-progress.json', JSON.stringify(SYNC.pack())),   // sync file: progress + free-practice projects
   resetSave: () => modal('Reset progress', 'This deletes all stars and level progress. Continue?', [{ label: 'Cancel', act: 'closeModal' }, { label: 'Reset', act: 'doReset', pri: true }]),
-  doReset: () => { SAVE = { v: 3, levels: {}, intro: {}, unlockAll: false, name: SAVE.name, recentQ: [], unlockHash: SAVE.unlockHash }; persist(); A.modal = null; render(); },
+  doReset: () => { SAVE = { v: 4, levels: {}, intro: {}, unlockAll: false, name: SAVE.name, recentQ: [], unlockHash: SAVE.unlockHash }; persist(); A.modal = null; render(); },
   /* ---- quiz ---- */
   answer: a => {
     const Q = A.quiz, q = Q.qs[Q.i], i = +a;
