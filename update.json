@@ -1,18 +1,18 @@
 {
-  "version": "1.17.0",
+  "version": "1.18.0",
   "minVersion": "",
   "force": false,
-  "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.17.0.exe",
-  "sha256": "28F867F2DBB1B10E02A4E84A8C4155D91618306C14F841FFDA24C8932B8BB823",
-  "notes": "New: Work Orders tab – 750 different jobs (250 Starter, 250 Medium, 250 Advanced) covering every part of commissioning: wiring, building structure, individual addresses, group addresses, links, programming, functions and parameters, complete projects, service calls and multi-line buildings. Each job comes as a work order sheet with client, site, date, priority, tasks and material list.\nNew: import real ETS projects (.knxproj, ETS5 and ETS6) in Free Practice and work in them as a sandbox – open them as designed, or already wired and programmed so you can operate them right away.\nNew: languages – English, Deutsch, Français, Español, Italiano and Nederlands (Settings → Language). The KNX handbook and the theory questions are still in English.",
+  "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.18.0.exe",
+  "sha256": "0B259F06475E51A383E374D0C9B23DE076CB3A2AAC5C6F489CBE45D87261F4A7",
+  "notes": "New: the Work Orders tab now has 1000 work orders per difficulty (3000 in total, was 750), in 40 weeks per difficulty shown in pages of 10 weeks.\nNew job types in the work orders: new complete installations from scratch (nothing wired, addressed or programmed), fault finding with only the client's complaint, repairs of diagnosed defects listed on the work order, and replacement of defective devices (new device in factory state – connect it, program it and test).\nYour work order progress from 1.17 is kept: finished Medium and Advanced work orders move to their new numbers.\nAlso includes 1.17.0: import of real ETS projects (.knxproj) and the languages English, Deutsch, Français, Español, Italiano and Nederlands.",
   "message": "",
-  "published": "2026-12-09T20:17:51.654Z",
+  "published": "2026-12-09T22:25:11.552Z",
   "android": {
-    "version": "1.17.0",
+    "version": "1.18.0",
     "minVersion": "",
     "force": false,
-    "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.17.0.apk",
-    "sha256": "8FBA1B7759ADFE5F80A46CE5BADECECCDE5AFFC8A24EEF529BA5816C4C83ACC2",
-    "notes": "New: Work Orders tab – 750 different jobs (250 Starter, 250 Medium, 250 Advanced) covering every part of commissioning: wiring, building structure, individual addresses, group addresses, links, programming, functions and parameters, complete projects, service calls and multi-line buildings. Each job comes as a work order sheet with client, site, date, priority, tasks and material list.\nNew: import real ETS projects (.knxproj, ETS5 and ETS6) in Free Practice and work in them as a sandbox – open them as designed, or already wired and programmed so you can operate them right away.\nNew: languages – English, Deutsch, Français, Español, Italiano and Nederlands (Settings → Language). The KNX handbook and the theory questions are still in English."
+    "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.18.0.apk",
+    "sha256": "7E97FBAC16F61291859C24E39C77836D0AD3B3EABD3659F4FAFF40DC173314C9",
+    "notes": "New: the Work Orders tab now has 1000 work orders per difficulty (3000 in total, was 750), in 40 weeks per difficulty shown in pages of 10 weeks.\nNew job types in the work orders: new complete installations from scratch (nothing wired, addressed or programmed), fault finding with only the client's complaint, repairs of diagnosed defects listed on the work order, and replacement of defective devices (new device in factory state – connect it, program it and test).\nYour work order progress from 1.17 is kept: finished Medium and Advanced work orders move to their new numbers.\nAlso includes 1.17.0: import of real ETS projects (.knxproj) and the languages English, Deutsch, Français, Español, Italiano and Nederlands."
   }
 }
