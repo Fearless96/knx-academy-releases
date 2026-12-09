@@ -1,17 +1,18 @@
 # KNX Academy – downloads
 
-Latest version: **1.16.1**
+Latest version: **1.17.0**
 
 | | Download | |
 |---|---|---|
-| **Android** (5.0 or newer) | [KNX-Academy-1.16.1.apk](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.16.1.apk) | always the newest: [KNX-Academy-latest.apk](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-latest.apk) |
-| **Windows** | [KNX-Academy-Setup-1.16.1.exe](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.16.1.exe) | always the newest: [KNX-Academy-Setup-latest.exe](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-latest.exe) |
-| **Web app** (phones, iPhone, browsers) | [open in the browser](https://Fearless96.github.io/knx-academy-releases/) | [ZIP for your own web server](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Web-1.16.1.zip) |
+| **Android** (5.0 or newer) | [KNX-Academy-1.17.0.apk](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.17.0.apk) | always the newest: [KNX-Academy-latest.apk](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-latest.apk) |
+| **Windows** | [KNX-Academy-Setup-1.17.0.exe](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.17.0.exe) | always the newest: [KNX-Academy-Setup-latest.exe](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-latest.exe) |
+| **Web app** (phones, iPhone, browsers) | [open in the browser](https://Fearless96.github.io/knx-academy-releases/) | [ZIP for your own web server](https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Web-1.17.0.zip) |
 
-## What is new in 1.16.1
+## What is new in 1.17.0
 
-New: in the Starter course, the tasks of an assignment you have already finished are crossed out in the mission list, so you see at a glance what is left. (Medium, Advanced and Troubleshooting keep the plain tick.)
-Also includes 1.16.0: Medium and Advanced courses, the Troubleshooting tab with 1100 service calls, and "Continue where you left off" after a sudden close.
+New: Work Orders tab – 750 different jobs (250 Starter, 250 Medium, 250 Advanced) covering every part of commissioning: wiring, building structure, individual addresses, group addresses, links, programming, functions and parameters, complete projects, service calls and multi-line buildings. Each job comes as a work order sheet with client, site, date, priority, tasks and material list.
+New: import real ETS projects (.knxproj, ETS5 and ETS6) in Free Practice and work in them as a sandbox – open them as designed, or already wired and programmed so you can operate them right away.
+New: languages – English, Deutsch, Français, Español, Italiano and Nederlands (Settings → Language). The KNX handbook and the theory questions are still in English.
 
 ## Install
 
@@ -23,7 +24,7 @@ Also includes 1.16.0: Medium and Advanced courses, the Troubleshooting tab with 
 
 ## Checksums (SHA-256)
 
-* KNX-Academy-1.16.1.apk: `2ebd90a7a3942fed0f9f47502ff798d8f9b5d72acd263ee76fb66d51c058ffff`
-* KNX-Academy-Setup-1.16.1.exe: `9667124f33391261a1272a55a80a47ffb495a0148bcddaa64c11fdf7669e7c4c`
+* KNX-Academy-1.17.0.apk: `8fba1b7759adfe5f80a46ce5badececcde5affc8a24eef529ba5816c4c83acc2`
+* KNX-Academy-Setup-1.17.0.exe: `28f867f2dbb1b10e02a4e84a8c4155d91618306c14f841ffda24c8932b8bb823`
 
 `update.json` in this repository tells the installed apps which version is current.

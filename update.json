@@ -1,18 +1,18 @@
 {
-  "version": "1.16.1",
+  "version": "1.17.0",
   "minVersion": "",
   "force": false,
-  "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.16.1.exe",
-  "sha256": "9667124F33391261A1272A55A80A47FFB495A0148BCDDAA64C11FDF7669E7C4C",
-  "notes": "New: in the Starter course, the tasks of an assignment you have already finished are crossed out in the mission list, so you see at a glance what is left. (Medium, Advanced and Troubleshooting keep the plain tick.)\nAlso includes 1.16.0: Medium and Advanced courses, the Troubleshooting tab with 1100 service calls, and \"Continue where you left off\" after a sudden close.",
+  "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-Setup-1.17.0.exe",
+  "sha256": "28F867F2DBB1B10E02A4E84A8C4155D91618306C14F841FFDA24C8932B8BB823",
+  "notes": "New: Work Orders tab – 750 different jobs (250 Starter, 250 Medium, 250 Advanced) covering every part of commissioning: wiring, building structure, individual addresses, group addresses, links, programming, functions and parameters, complete projects, service calls and multi-line buildings. Each job comes as a work order sheet with client, site, date, priority, tasks and material list.\nNew: import real ETS projects (.knxproj, ETS5 and ETS6) in Free Practice and work in them as a sandbox – open them as designed, or already wired and programmed so you can operate them right away.\nNew: languages – English, Deutsch, Français, Español, Italiano and Nederlands (Settings → Language). The KNX handbook and the theory questions are still in English.",
   "message": "",
-  "published": "2026-11-29T22:16:31.562Z",
+  "published": "2026-12-09T20:17:51.654Z",
   "android": {
-    "version": "1.16.1",
+    "version": "1.17.0",
     "minVersion": "",
     "force": false,
-    "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.16.1.apk",
-    "sha256": "2EBD90A7A3942FED0F9F47502FF798D8F9B5D72ACD263EE76FB66D51C058FFFF",
-    "notes": "New: in the Starter course, the tasks of an assignment you have already finished are crossed out in the mission list, so you see at a glance what is left. (Medium, Advanced and Troubleshooting keep the plain tick.)\nAlso includes 1.16.0: Medium and Advanced courses, the Troubleshooting tab with 1100 service calls, and \"Continue where you left off\" after a sudden close."
+    "url": "https://raw.githubusercontent.com/Fearless96/knx-academy-releases/main/downloads/KNX-Academy-1.17.0.apk",
+    "sha256": "8FBA1B7759ADFE5F80A46CE5BADECECCDE5AFFC8A24EEF529BA5816C4C83ACC2",
+    "notes": "New: Work Orders tab – 750 different jobs (250 Starter, 250 Medium, 250 Advanced) covering every part of commissioning: wiring, building structure, individual addresses, group addresses, links, programming, functions and parameters, complete projects, service calls and multi-line buildings. Each job comes as a work order sheet with client, site, date, priority, tasks and material list.\nNew: import real ETS projects (.knxproj, ETS5 and ETS6) in Free Practice and work in them as a sandbox – open them as designed, or already wired and programmed so you can operate them right away.\nNew: languages – English, Deutsch, Français, Español, Italiano and Nederlands (Settings → Language). The KNX handbook and the theory questions are still in English."
   }
 }
